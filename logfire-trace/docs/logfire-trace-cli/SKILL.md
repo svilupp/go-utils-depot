@@ -30,6 +30,17 @@ logfire-trace replay <source> --inspect
 - `check`: validate config and API access
 - `init`: set up config and optional aliasing
 
+## Query routes
+
+`query_route` is a profile setting. Unset selects v1; set `query_route: v2`
+to opt in on version 0.18.0 or later. Run `logfire-trace check -p <profile>`.
+With environment-only configuration, set `LOGFIRE_QUERY_ROUTE=v2`.
+Environment fallback does not override a configured profile.
+
+Both routes use the selected credential regardless of its prefix. V2 requires a
+lower time bound; `get` and `query` default to `--since 30d`, and remote replay
+uses 30 days. V2 rejects unbounded requests. No route fallback occurs.
+
 ## Fetch Workflow
 
 Copy this checklist:
@@ -85,6 +96,11 @@ logfire-trace replay trace.json --rewrite system -i prompt.txt --respond-to turn
 logfire-trace replay trace.json --rewrite system -i prompt.txt --forward-from turn:0.tool:0 --through turn:1.tool:0
 logfire-trace replay -c <chat_id> --span <span_id> --inspect
 ```
+
+For a local chat JSON file, run candidate listing and span selection on the
+recipe trace. The chat-file path rejects `--list-replay-spans`, `--span`, and
+`--format` before provider execution. These flags remain available for trace
+sources and trace-backed `-c` / `--conversation` replays.
 
 ## Best Practices
 

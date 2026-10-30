@@ -14,8 +14,8 @@ alias lft='logfire-trace'
 ## Quick Start
 
 ```bash
-# Set token (or use config file)
-export LOGFIRE_READ_TOKEN=pylf_v1_...
+# Set a Logfire read credential (or use a config profile)
+export LOGFIRE_READ_TOKEN='<your-read-token>'
 
 # Fetch once into a durable investigation folder. JSON is printed to stdout and
 # the saved path is reported on stderr.
@@ -31,6 +31,8 @@ logfire-trace replay logs/investigation/trace_<id>.json --inspect --human
 # Replay the last assistant turn
 logfire-trace replay logs/investigation/trace_<id>.json
 ```
+
+To opt in to the v2 query API, see [Query API route](#query-api-route).
 
 ## Replay
 
@@ -318,6 +320,11 @@ logfire-trace replay logs/chat.json --recipe 0123456789abcdef0123456789abcdef --
 logfire-trace replay <chat_id> --recipe trace.json
 ```
 
+For a chat JSON file, run `--list-replay-spans` on the recipe trace itself.
+The chat-file path rejects `--list-replay-spans`, `--span`, and `--format`
+before provider execution. Trace sources, `-c`, and `--conversation` continue
+to support span selection.
+
 The chat supplies messages. The recipe supplies model, tools, system prompt, and generation settings. Explicit flags (`--model`, `--tools-file`, `--system-file`, `--temperature`, `--reasoning-effort`, `--max-output-tokens`) override the recipe per field.
 
 #### Source Auto-Detection
@@ -404,9 +411,10 @@ Or configure them in `~/.config/logfire-trace/config.yaml` under `ai_providers`.
 
 ### `--since`
 
-`--since` (default `30d`) is sent to Logfire as the `min_timestamp` API parameter — it does not rewrite or inject SQL into your query at all. The server uses it to prune partitions before scanning, so there are no query-shape restrictions: any SQL you can otherwise run (including `UNION`, subqueries, etc.) works unchanged.
+`--since` (default `30d`) sets the `min_timestamp` API parameter without changing
+SQL. Both routes encode the bound in UTC at whole-second precision.
 
-Accepts `h`/`d` units, any value:
+Accepts integer `h`/`d` units:
 
 - `1h`
 - `24h`
@@ -486,6 +494,7 @@ profiles:
   prod:
     token: ${LOGFIRE_PROD_TOKEN}
     region: us
+    query_route: v2  # optional; omit for v1
     org: my-org
     project: my-project
     description: "Production read-only, us region"
@@ -496,10 +505,47 @@ ai_patterns:
   - "guardrails.*"
 ```
 
-`description` is optional and purely informational — it shows up in `logfire-trace profiles`.
+`description` is optional and appears in `logfire-trace profiles`.
 
-Falls back to `$LOGFIRE_READ_TOKEN` / `$LOGFIRE_TOKEN` (plus `$LOGFIRE_REGION`, `$LOGFIRE_ORG`,
-`$LOGFIRE_PROJECT`) when no config file exists and no `--profile`/`-p` was explicitly requested.
+### Query API route
+
+Version 0.18.0 and later supports both Logfire query routes. Profiles default to
+v1. To opt in to v2, set `query_route: v2` on the profile, as shown above, and
+run `logfire-trace check -p prod`. To switch back, set `query_route: v1` or
+remove the field.
+
+For environment-only configuration, use:
+
+```bash
+export LOGFIRE_READ_TOKEN='<your-read-token>'
+export LOGFIRE_QUERY_ROUTE=v2
+logfire-trace check
+```
+
+The environment route applies when the config cannot be loaded and no profile
+was requested. It does not override a configured profile. Token resolution
+prefers `LOGFIRE_READ_TOKEN` over `LOGFIRE_TOKEN`; the fallback also reads
+`LOGFIRE_REGION`, `LOGFIRE_ORG`, and `LOGFIRE_PROJECT`.
+
+For new interactive setup, use `logfire-trace init --query-route v2`. During
+`init --force`, omitting the flag keeps the previous default profile's route.
+A failed connection leaves the config unchanged. A successful forced setup
+replaces profiles with one default profile and writes resolved credentials;
+back up any profiles and environment templates you want to keep.
+
+V2 sends SQL in a POST body and requires a lower timestamp bound. `get` and
+`query` use `--since` (default `30d`); remote replay lookups default to 30 days.
+V2 rejects unbounded requests because full-history equivalence is not yet
+verified. Both routes use UTC bounds at whole-second precision. No automatic
+route fallback occurs.
+
+Credential prefixes do not select a route or prove permissions. Read tokens and
+API keys are separate credential types; API key compatibility depends on scope,
+project, region, and route. Set `region: eu` or `region: us` to match the
+project. An unset or unrecognized region uses US for compatibility. See the
+[Logfire query API](https://pydantic.dev/docs/logfire/manage/query-api/) and
+[API key guide](https://pydantic.dev/docs/logfire/manage/use-api-keys/).
+Logfire expects v2 to replace v1 but has not given a retirement date.
 
 ### `logfire-trace profiles`
 
@@ -507,7 +553,6 @@ Lists every configured profile (sorted by name) with its token status, source, r
 and description — without making any API calls:
 
 ```bash
-logfire-trace profiles          # human-readable table
 logfire-trace profiles           # machine-readable JSON by default
 logfire-trace profiles --human   # terminal table
 ```

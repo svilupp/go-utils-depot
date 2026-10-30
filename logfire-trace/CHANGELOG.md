@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Keep it brief!
 
+## [0.18.0] - 2026-10-30
+
+- Added opt-in Logfire v2 queries, with safer credential diagnostics and health checks.
+- Fixed the false `init` warning for v2 tokens, deep links, single-span replay, and chat tool-call history.
+- Prevented chat replay inspection flags from triggering provider execution or silently selecting the wrong recipe.
+
 ## 0.17.2 - 2026-10-23
 
 - Document region-aware trace, span, and conversation deep links using generic identifiers in CLI help and the usage skill.

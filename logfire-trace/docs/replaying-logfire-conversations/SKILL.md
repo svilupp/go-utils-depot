@@ -70,6 +70,11 @@ The first positional argument is auto-detected by content shape:
 
 `-c/--chat` and `--conversation` remain available for the legacy chat-first / conversation-first replay flow that resolves traces, lists candidate spans, and replays from there.
 
+For a local chat JSON file, run `--list-replay-spans` on its recipe trace.
+The chat-file path rejects `--list-replay-spans`, `--span`, and `--format`
+before provider execution. These flags remain available for trace sources and
+trace-backed `-c` / `--conversation` replays.
+
 ## Recipe Trace Workflow
 
 A chat alone is missing model, tool definitions, and generation settings. Supply them with a recipe trace.
@@ -79,7 +84,7 @@ A chat alone is missing model, tool definitions, and generation settings. Supply
 logfire-trace replay logs/chat.json --dry-run
 
 # Pin a recipe explicitly (always wins over auto-discovery)
-logfire-trace replay logs/chat.json --recipe 019aabbccdd... --dry-run
+logfire-trace replay logs/chat.json --recipe 0123456789abcdef0123456789abcdef --dry-run
 
 # Firestore chats: pass --recipe explicitly (no auto-discovery for now)
 logfire-trace replay <chat_id> --recipe trace.json
@@ -88,7 +93,7 @@ logfire-trace replay <chat_id> --recipe trace.json
 When auto-discovery fires, the CLI prints to stderr:
 
 ```
-recipe: auto-discovered from chat metadata: 019ddaeb466ff5ca2e...
+recipe: auto-discovered from chat metadata: <trace_id>
 ```
 
 Pick a recipe trace whose model, tools, and system prompt match the chat's intended runtime — typically a sibling agent run from the same batch or a known-good capture.
@@ -113,8 +118,8 @@ If the chat contains tool calls but no tool definitions reach the resolver (no r
 ## Dry-Run Validation
 
 ```bash
-logfire-trace replay logs/chat.json --recipe 019aabbccdd... --dry-run | jq '.preflight'
-logfire-trace replay logs/chat.json --recipe 019aabbccdd... --dry-run --human
+logfire-trace replay logs/chat.json --recipe 0123456789abcdef0123456789abcdef --dry-run | jq '.preflight'
+logfire-trace replay logs/chat.json --recipe 0123456789abcdef0123456789abcdef --dry-run --human
 ```
 
 `--dry-run` emits JSON showing where each field came from (chat, recipe, flag, sibling span) so you can
