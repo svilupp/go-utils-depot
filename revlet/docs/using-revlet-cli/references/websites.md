@@ -7,7 +7,7 @@ revlet website http://localhost:3000
 revlet website https://example.com --driver claude --standalone
 ```
 
-Revlet makes an anonymous GET, follows at most four redirects, and accepts UTF-8 HTML up to 15 MiB. It saves a durable snapshot with its final URL. Relative image URLs resolve against that URL. Comments carry element anchors and source context; the reviewer returns findings and decisions, with no snapshot edits. Finish returns a handoff without writing to the website.
+Revlet makes an anonymous GET, follows at most four redirects, and accepts UTF-8 HTML up to 15 MiB. It saves a durable snapshot with its final URL. Relative image URLs resolve against that URL. Comments carry element anchors and source context. **Finish review** saves the findings and keeps the snapshot read-only. **Open** in the inbox or `revlet resume <id>` restores the saved snapshot without refetching the page.
 
 This captures server HTML, not the rendered application. JavaScript hydration, authentication cookies, live updates and external CSS are not reproduced. Inline styles and native HTML interactions work. For an authenticated or heavily client-rendered page, use live mode below, or export rendered HTML with inline styles and review the saved file. Avoid including private input values in exports.
 
@@ -51,6 +51,8 @@ revlet live --session review-browser --target <exact-target-id> --record
 Recording is bounded metadata history, not a restorable checkpoint or automatic workflow replay. Request bodies and event screenshots are off. Stop and Finish drain it; navigation stops collection and recording must be restarted explicitly. Interrupted captures can be partial; do not claim missing events were retained.
 
 ### Resume and reattach
+
+Open the live review from the inbox to revisit saved evidence. After a daemon restart, the evidence opens detached. Reattach the exact saved target to collect new observations.
 
 ```sh
 revlet resume <review-id>                                  # saved evidence, disconnected

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.5.0 - 2026-11-28
+
+- Add a shared review inbox. Open or dismiss pending reviews by file and
+  submitting folder. Pending reviews stay available after the caller stops
+  waiting, and saved feedback survives a daemon restart.
+- Print separate review and owner inbox links. Tailnet reviewers can use the
+  HTTPS link for a single review.
+- Save a handoff for each finished pass. Reject stale Finish requests and
+  allow a retry after resolving a file conflict or export error.
+- Keep annotations scoped to the selected batch item when items share a
+  supporting file. Preserve pending reviews and configuration during cleanup.
+- Export annotations as JSON on stdout by default and include saved annotation
+  counts in diagnostics.
+
+## 0.4.1 - 2026-11-04
+
+- Clear the outgoing document when switching annotation items. Discard late responses after a switch or return to the index.
+
+## 0.4.0 - 2026-10-30
+
+- Add Zen mode for full-width reading. Exit Zen or press Escape to restore the review panels and drafts.
+
+## 0.3.0 - 2026-10-24
+
+- Open a review from another device on the same tailnet with `--tailscale`. Revlet uses HTTPS and prints the private review URL on stderr.
+- Choose Default, Fast, or Ultrafast in the header for later Codex review turns.
+- Show a completion dialog with **Close tab** and **Dismiss** after Finish.
+
 ## 0.2.1 - 2026-10-23
 
 - Rebuild with Go 1.27.2 and `golang.org/x/net` 0.60.0; align lint tooling with the patched toolchain.

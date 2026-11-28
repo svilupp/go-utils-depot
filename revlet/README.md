@@ -2,9 +2,10 @@
 
 Review Markdown, HTML, website snapshots, or live Chromium tabs in a browser.
 Annotate and rate document batches without an AI provider, or discuss selected
-artifacts with an AI reviewer through Cloop.
+artifacts with an AI reviewer through Cloop. The shared inbox keeps pending
+reviews available after the calling command exits.
 
-Release: `revlet/v0.2.1`.
+Release `revlet/v0.5.0`.
 
 ## Install
 
@@ -42,6 +43,36 @@ Each file becomes one item; a manifest can group supporting documents. Inputs
 remain read-only. Ratings and notes persist before optional AI follow-ups.
 See [batch annotation](docs/using-revlet-cli/references/annotation.md).
 
+## Review inbox
+
+The first review starts the inbox daemon on `127.0.0.1:38743`. Use the
+private link printed as `revlet: inbox` or click **Inbox** in an owner review.
+Select **Open** on the request to resume work. **Dismiss** closes the request
+and returns exit status `1` to any waiting caller. Saved feedback stays in
+review history.
+
+Ctrl-C stops the CLI from waiting. The review remains available in the inbox.
+Saved notes, ratings, and snapshots survive a daemon restart. Use
+`revlet list` to find a review ID, `revlet resume <review-id>` to reopen the
+review, or `revlet show <review-id>` to read its latest completed handoff.
+
+## Review over Tailscale
+
+Enable MagicDNS and HTTPS certificates in Tailscale. Connect both devices to
+the same tailnet and grant the viewer access through its policy.
+
+```sh
+revlet annotate answer-a.md answer-b.html --tailscale --no-browser
+revlet resume <review-id> --tailscale --no-browser
+```
+
+Keep the source machine awake. Share the full HTTPS URL printed as
+`revlet: browser` with the intended reviewer. That link grants access to one
+review. Keep the `revlet: inbox` link private because it can list and dismiss
+pending requests. Pass `--tailscale` when resuming a review for HTTPS access.
+Remote dictation needs microphone permission for the site and transcription
+configuration through `revlet init`.
+
 ## AI-assisted review
 
 Install a compatible `cloop` executable separately and authenticate the selected
@@ -67,19 +98,22 @@ Revlet reuses a compatible local Cloop server or starts a private instance.
 shows its fields. Driver authentication stays with the installed CLIs. Voice is
 optional and requires transcription credentials; audio goes to that service.
 
+For Codex review turns, use the header **Speed** control to choose Default,
+Fast, or Ultrafast. The choice applies to later turns and persists on resume.
+
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
 | `annotate` | Human notes, custom enums, ratings, selection, and optional AI follow-ups |
-| `export` | Export saved judgments as JSON or CSV without a provider |
+| `export` | Export saved judgments as JSON on stdout or write a JSON or CSV file |
 | `revlet file.md page.html` | Assisted review and scoped file proposals |
 | `website` | Read-only anonymous server-HTML snapshot |
 | `live` | Read-only evidence from an explicitly selected local Chromium tab |
-| `resume`, `list`, `show` | Continue or inspect durable review state |
+| `resume`, `list`, `show` | Reopen a review, list saved status, or read the latest handoff |
 | `diagnostics` | Export typed operation logs and count-only summaries |
 | `check`, `init`, `schema`, `version` | Setup and machine-readable discovery |
-| `clean` | Remove disposable cache; durable review deletion is explicit |
+| `clean` | Remove disposable cache. Add `--reviews` to include eligible inactive reviews. |
 
 Use `--help` on each command for flags. Live setup and limitations are in
 [live-browser.md](docs/live-browser.md).
@@ -87,25 +121,30 @@ Use `--help` on each command for flags. Live setup and limitations are in
 ## Review and data boundaries
 
 Select a block or evidence card, enter a comment, and press **Send** or
-**Cmd/Ctrl+Enter**. Dictation is optional. **Finish & apply** applies assisted file
-proposals only after hash and lock checks. Annotation, website, and live review
-keep originals read-only. **Ctrl-C** pauses; continue with `resume`.
+**Cmd/Ctrl+Enter**. Dictation is optional. **Finish & apply** checks the original
+files before applying proposals. **Finish review** saves the handoff in
+annotation, website, and live modes. Those modes keep the originals read-only.
+
+Use **Zen** in the header for full-width reading. **Exit Zen** or **Escape**
+restores the controls and drafts. Finish returns the owner to the inbox and
+shows a completion dialog on shared review pages.
 
 Documents and replacement artifacts have a 15 MiB limit per file. Large documents
 load in pages. HTML previews disable author scripts, event handlers, and external
 stylesheets. Website snapshots do not reproduce authentication or JavaScript
 hydration; use live mode for an existing rendered page.
 
-The private UI binds to loopback and uses a capability-bearing URL. Keep that URL
-private. Progress goes to stderr; stdout returns the bounded `REVIEW_COMPLETE`
-handoff or `--json` result. `show` prints the full saved handoff. Exit `0` means
-success; `1` includes errors, conflicts, and interruption.
+The inbox listens on loopback by default. `--tailscale` adds an HTTPS listener
+on the assigned tailnet IP. Review IDs, links, and progress go to stderr.
+The final `REVIEW_COMPLETE` handoff or `--json` receipt goes to stdout and
+is capped at 8,000 bytes. `show` prints the full saved handoff.
 
 Configuration defaults to `~/.config/revlet/config.toml` with mode `0600`.
-Review metadata, snapshots, notes, and transcripts persist under
-`~/.local/state/revlet/reviews`; disposable cache uses `~/.cache/revlet`.
-XDG overrides are supported. Diagnostics omit document content and credentials;
-exports and retained review data can contain the reviewed material.
+The inbox ledger lives at `~/.local/state/revlet/inbox.sqlite`. Snapshots,
+notes, transcripts, and handoffs persist under `~/.local/state/revlet/reviews`.
+Disposable cache uses `~/.cache/revlet`. XDG overrides are supported.
+Diagnostics contain operation metadata and counts. Exports and retained review
+data can contain the reviewed material.
 
 Multi-file application uses one atomic replacement per file and can partially
 complete after an I/O failure. Inspect saved state before retrying a conflict.

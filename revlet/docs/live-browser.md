@@ -20,7 +20,8 @@ local UI. Do not use a page websocket or guess an unrelated endpoint.
 Attachment preserves the existing viewport and unsaved state. Select an element
 to capture immutable evidence, then discuss its card in Revlet. Browse normally
 or Escape restores page interaction. Finish removes the overlay and leaves the
-borrowed browser open; it never applies site edits.
+borrowed browser open. Revlet saves the handoff and returns the owner to the
+inbox. The website stays read-only.
 
 Images require explicit capture and inclusion. Masks cover fields, editable or
 marked private regions, and inaccessible frames; arbitrary visible prose can
@@ -37,10 +38,10 @@ screenshots disabled. It is not a restorable checkpoint and does not authorize
 replay. Navigation pauses capture; accept the displayed origin before starting
 a new capture generation. Recording must be restarted explicitly.
 
-Resume opens saved evidence detached. Reattachment preserves the saved exact
-target; a disappeared tab is never silently replaced. Open shadow roots and
-same-origin frames support selection; other frames, closed roots, and canvas
-internals remain regions.
+Open the saved review from the inbox to revisit evidence. After a daemon
+restart, the evidence opens detached. Reattach the exact saved target to
+collect new observations. Open shadow roots and same-origin frames support
+selection. Other frames, closed roots, and canvas internals remain regions.
 
 For deliberate helper development, `REVLET_LIVE_HELPER` selects another helper
 and `REVLET_BP_ROOT` selects another built BrowserPilot tree. Leave these unset

@@ -14,15 +14,17 @@ revlet annotate output-a.html output-b.md \
   --selectable --export output-review.json
 ```
 
+For another device on your tailnet, run `revlet annotate task-a.md task-b.md --tailscale --no-browser`. Share the HTTPS URL printed as `revlet: browser`. Keep the owner inbox link private. See [Tailscale setup](../SKILL.md#share-a-review-over-tailscale).
+
 Each file becomes one item. Repeat `--enum` or `--ordered-enum` for more fields. An enum defines categories. An ordered enum lists values from lowest to highest. An empty field means unrated. Selection is independent of quality and review status. Field definitions stay fixed for the lifetime of a saved batch. To change a field or its allowed values, export existing judgments and create a new batch.
 
 1. Choose an item from the batch index.
 2. Record its overall note, ratings, and review status above the document.
 3. Select a document block and send a comment for a specific observation.
 4. Use previous, next, or next unreviewed to move through the batch.
-5. Finish the review and inspect the export and handoff.
+5. Choose **Finish review** and inspect the export and handoff. The owner returns to the inbox. A shared link shows a completion dialog.
 
-Wait for save confirmation before closing the process. If saving fails, keep the draft and retry with the same request identity. A failed AI reply does not remove an acknowledged human annotation.
+Wait for save confirmation before closing the tab. If saving fails, keep the draft and retry with the same request identity. Acknowledged notes persist even if an AI reply fails.
 
 ## Group related documents
 
@@ -66,7 +68,7 @@ revlet annotate answer.md --follow-up manual
 revlet annotate answer.md --follow-up automatic
 ```
 
-The default policy is `none`. `manual` exposes an explicit request for AI help with a saved annotation. `automatic` requests a reply after saving the annotation. Assisted policies need the usual provider configuration and Cloop capabilities. Assistance does not grant permission to change annotation inputs.
+The default policy is `none`. `manual` exposes an explicit request for AI help with a saved annotation. `automatic` requests a reply after saving the annotation. Assisted policies need the usual provider configuration and Cloop capabilities. Assistance does not grant permission to change annotation inputs. Codex-assisted policies show the header **Speed** selector for Default, Fast, or Ultrafast scheduling on later turns. The default `none` policy hides it. See the [main skill](../SKILL.md#run-and-wait) for Cloop tier fallback and Finish behavior.
 
 AI follow-up prompts have a separate 2 MiB limit. An oversized item fails before provider dispatch. Create a smaller manifest item or separate supporting documents into a new batch to reduce context. The current UI does not select a supporting-file subset within an item.
 
@@ -76,14 +78,17 @@ Dictation is optional and needs transcription configuration. Audio goes to the t
 
 ## Resume and export
 
+**Open** in the inbox restores the saved batch. Ctrl-C stops the CLI wait and leaves the batch available. Use `revlet resume <review-id>` to restart the daemon or wait in a terminal again. Use `revlet show <review-id>` if you already finished and need the handoff.
+
 ```sh
 revlet resume <review-id>
+revlet export <review-id>
 revlet export <review-id> --format json --out judgments.json
 revlet export <review-id> --format csv --out summary.csv
 revlet diagnostics <review-id> --out diagnostics.zip
 ```
 
-Export does not start a browser or provider. Export and diagnostics destinations must be outside Revlet's private state and must not replace a reviewed source, including symlink or hardlink aliases. JSON retains the saved annotation state and batch definitions. CSV summarizes items and escapes spreadsheet formula prefixes. Read the result before using a judgment as an input to another process. A personal rating is not a validated benchmark score.
+Export reads saved state directly and defaults to JSON on stdout. JSON retains the annotation state and batch definitions. CSV summarizes items and escapes spreadsheet formula prefixes. Choose output destinations outside Revlet's private state and reviewed sources, including their symlink and hardlink aliases. Treat personal ratings as qualitative judgments and read the result before using it in another process.
 
 Resume uses the retained snapshots, identities, and field definitions. Editing the original source does not retarget earlier annotations. Source proposals and changes remain governed by the workflow's write policy.
 
