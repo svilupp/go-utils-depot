@@ -29,7 +29,7 @@ fi
 REGISTERED_TOOLS=(
   sotto notion wipd newrelicexplorer sentryexplorer openrouterexplorer linear logfire-trace
   logfire-viewer agent-playbooks slack argocdexplorer
-  lightdashctl dbexplorer firestoreexplorer agenticforge revlet
+  lightdashctl dbexplorer firestoreexplorer agenticforge revlet ghwt
 )
 
 TOOL="${1:?Usage: release.sh <tool> <version>  OR  release.sh <source-dir> <tool> <version>}"
@@ -93,6 +93,11 @@ else
   LDFLAGS="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildTime=${BUILD_TIME}"
 fi
 
+BUILD_PACKAGE=.
+if [ "$TOOL" = "ghwt" ]; then
+  BUILD_PACKAGE=./cmd/ghwt
+fi
+
 PLATFORMS=(
   "linux/amd64"
   "linux/arm64"
@@ -134,7 +139,7 @@ for PLATFORM in "${PLATFORMS[@]}"; do
   echo "  ${GOOS}/${GOARCH}"
   GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=0 \
     go build -C "$SOURCE_DIR" -trimpath -buildvcs=false -ldflags "$LDFLAGS" \
-    -o "${DIST}/${TOOL}${EXT}" .
+    -o "${DIST}/${TOOL}${EXT}" "$BUILD_PACKAGE"
 
   ARCHIVE="${TOOL}_${VERSION}_${GOOS}_${GOARCH}"
   PACKAGE_DIR="$DIST"

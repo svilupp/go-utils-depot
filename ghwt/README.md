@@ -1,0 +1,44 @@
+# ghwt
+
+Create Git worktrees for a pull request or a new branch from a fetched base.
+List worktrees, copy selected local files, and preview cleanup.
+
+## Install
+
+```sh
+mkdir -p ~/.local/bin
+eget svilupp/go-utils-depot --tag 'ghwt/' --to ~/.local/bin
+ghwt --version
+```
+
+Put the install directory on `PATH`. The Windows archive contains `ghwt.exe`.
+Git is required. Authenticate the GitHub CLI to check whether pull requests
+have merged.
+
+## Create a worktree
+
+Run these commands from a clone with an `origin/main` branch.
+
+```sh
+ghwt repo add example "$PWD" --url github.com/owner/repo
+ghwt new example --branch trial --no-copy
+ghwt ls example
+```
+
+For a pull request, use `ghwt new 'example#42' --no-copy`. Add `--dry-run`
+to preview the checkout. Use `--base` or `--remote` when the repository uses
+a different base or remote.
+
+## Copying and cleanup
+
+- `ghwt new` defaults to the `env` copy profile. Use `--no-copy` to skip all
+  local copies, including the configured `[copy].always` patterns.
+- Eligible new branches use copy-on-write for tracked files on macOS APFS.
+  The template stays on the worktree volume. Use `--no-cow` for a regular
+  Git checkout.
+- Use `ghwt rm --dry-run "$WORKTREE"` with a path from `ghwt ls` before
+  removing it. `ghwt clean --merged` previews bulk cleanup. Add `--yes` to
+  remove the selected worktrees.
+
+The registry lives at `~/.config/ghwt/config.toml`. Use `--json` for scripts.
+See the [usage skill](docs/using-ghwt-cli/SKILL.md) and [changelog](CHANGELOG.md).

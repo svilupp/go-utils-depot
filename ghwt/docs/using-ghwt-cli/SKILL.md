@@ -1,0 +1,43 @@
+---
+name: using-ghwt-cli
+description: Use ghwt to create, inspect, or clean up Git worktrees for pull requests and branches. Covers copy profiles, dry runs, and JSON output.
+---
+
+# Use ghwt
+
+```sh
+mkdir -p ~/.local/bin
+eget svilupp/go-utils-depot --tag 'ghwt/' --to ~/.local/bin
+ghwt doctor
+```
+
+Put the install directory on `PATH`.
+
+## Create and inspect
+
+Check `ghwt repo ls --json` for a registered clone. Register one with
+`ghwt repo add NAME PATH --url github.com/owner/repo`, or pass `--repo PATH`
+directly to `new`.
+
+```sh
+ghwt new 'example#42' --no-copy --dry-run --json
+ghwt new example --branch trial --no-copy --json
+ghwt ls example --json
+```
+
+`new` fetches from the selected Git remote. With `--json`, stdout contains
+the result and stderr carries progress. Use the returned `path`.
+Exit codes `5` and `7` mean the worktree exists or cleanup was refused,
+respectively. Read `ghwt COMMAND --help` for the other codes and flags.
+
+The default `env` profile can copy local environment files. Use `--no-copy`
+when they are unnecessary. `--copy none` still applies `[copy].always`.
+Use `--copy-scope PATH` to limit a requested copy. If copying fails after
+checkout, inspect the retained worktree before retrying.
+
+## Remove
+
+Preview with `ghwt rm --dry-run "$WORKTREE"` or `ghwt clean --merged --json`.
+Bulk cleanup requires `--yes`. Inspect dirty files and detached commits
+before considering `--force`. Keep JSON results private when they contain
+local paths or repository names.

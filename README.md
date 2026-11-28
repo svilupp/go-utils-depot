@@ -42,6 +42,7 @@ export PATH="$HOME/.local/bin:$PATH"
 | [firestoreexplorer](firestoreexplorer/) | Read-only, policy-filtered Firestore explorer with named auth profiles (`fsx`) | `eget svilupp/go-utils-depot --tag 'firestoreexplorer/' --to ~/.local/bin` |
 | [agenticforge](agenticforge/) | Plan-first installer for CLIs, configs, and agent skills (`agf`) | `eget svilupp/go-utils-depot --tag 'agenticforge/' --to ~/.local/bin` |
 | [revlet](revlet/) | Browser document review, batch annotation, and optional AI assistance | `eget svilupp/go-utils-depot --tag 'revlet/' --file 'revlet' --to ~/.local/bin` |
+| [ghwt](ghwt/) | Create, inspect, and clean up Git worktrees for branches and pull requests | `eget svilupp/go-utils-depot --tag 'ghwt/' --to ~/.local/bin` |
 
 ## Updating
 
