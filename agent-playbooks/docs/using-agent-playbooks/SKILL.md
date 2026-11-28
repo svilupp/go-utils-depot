@@ -1,6 +1,6 @@
 ---
 name: using-agent-playbooks
-description: "Use when a user mentions a playbook or skill to find or load, uses an address-style playbook or repository reference (such as repo://NAME), or asks for subagents and you need to choose a role or model. Provides playbook discovery and loading, repository lookup, and the configured subagent map."
+description: "Use when a user wants to find or load a playbook, trace references between skills, resolve an address such as repo://NAME, or choose a role or model for a requested subagent."
 ---
 
 # Using agent-playbooks
@@ -33,6 +33,12 @@ Use the same scope with `search` or `read`. To target another repository, use
 Reads return Markdown with a `PATH` for resolving relative references.
 For output formats, large reads, matching rules, or harness variants, read
 [retrieval details](references/playbooks.md).
+
+## Trace skill references
+
+Use `agent-playbooks graph NAME --human` to see what a skill references and
+which skills reference it. Use `--mermaid` to print a flowchart.
+See [graph options](references/playbooks.md#skill-reference-graph).
 
 ## Resolve repository references
 

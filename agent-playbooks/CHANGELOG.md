@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 - 2026-11-28
+
+### Added
+
+- `graph [skill]` traces skill references in both directions and reports cycles and unresolved targets. Export a Mermaid flowchart with `--mermaid`.
+
+### Fixed
+
+- Write invocation records without rewriting the history on each command. Stats and feedback can read during rotation and continue past a damaged record.
+- Preserve local router edits during sync and report inaccessible project skill roots.
+
 ## 0.8.1 - 2026-10-21
 
 ### Changed

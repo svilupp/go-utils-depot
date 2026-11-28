@@ -1,6 +1,6 @@
 # Playbook retrieval reference
 
-Read this for matching, output formats, large or batch reads, and harness variants.
+Read this for matching, large or batch reads, harness variants, and skill references.
 
 ## Finding and reading
 
@@ -56,6 +56,25 @@ descendants with a visible partial marker. Pass the outline hash with
 without truncating instructions. Reads with several names are atomic by
 default. Use `--json --keep-going` for ordered per-name results when partial
 success is useful.
+
+## Skill reference graph
+
+```bash
+agent-playbooks graph NAME --human
+agent-playbooks graph NAME --mermaid
+agent-playbooks graph
+agent-playbooks graph --project PATH --scope project
+```
+
+Use a skill name to trace references in both directions. Omit it for the full
+catalog. The named text report lists direct references and diagnostics.
+Use JSON for transitive edges, source paths, and line numbers. Use Mermaid
+to view the graph with cycle edges highlighted.
+
+The scan reads generic `SKILL.md` files in the selected roots. An arrow points
+from the file making the reference to its target. File paths resolve from
+the source file. Named reads use catalog precedence. The scan counts
+explicit links and literal read commands as references.
 
 ## Harness variants
 
