@@ -82,6 +82,12 @@ folder, then analyze the saved file repeatedly instead of downloading again.
 The path is reported on stderr, while stdout remains a single machine-readable
 JSON value unless `--human` is requested.
 
+When a chat links to several traces, `get` saves one file per trace beside the
+chat capture. It includes spans whose parent carries the chat ID and applies the
+requested span scope. Add `--all` to include non-AI spans. If the linked lookup
+exceeds 10,000 spans, the CLI reports the limit and keeps the chat capture.
+Narrow `--since` or fetch an individual trace ID.
+
 See [`docs/output-contract.md`](docs/output-contract.md) for the stable JSON
 shapes and save-location precedence.
 See [`docs/migration-v0.17.md`](docs/migration-v0.17.md) for the breaking

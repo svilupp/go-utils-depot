@@ -67,13 +67,12 @@ turn reports, candidate lists, and dry-runs also emit JSON by default; pass
 or override it with output flags. Saved paths are status messages on stderr,
 so machine pipelines remain valid.
 
-If `firestore.lookup_chats_collection` is configured, `get --chat`/`-c` may
-transparently fall back through that lookup collection: when the ID misses the
-primary collection, the CLI reads the lookup doc's `conversationId` and
-re-queries the primary collection by it. A successful fallback prints a
-breadcrumb to stderr — `Note: chat not found in '<primary>'; resolved via
-lookup collection '<lookup>' (conversationId <id>)` — meaning the chat was
-recovered via the secondary collection, not that anything failed.
+If the chat ID misses the primary Firestore collection, a configured
+`firestore.lookup_chats_collection` can supply the conversation ID. The CLI
+starts the chain at the newest matching segment and reports ambiguous or
+invalid chains. Linked traces are saved beside the chat capture. If the
+linked lookup exceeds 10,000 spans, the chat capture remains available.
+Narrow `--since` or fetch an individual trace ID.
 
 ## Replay Workflow
 

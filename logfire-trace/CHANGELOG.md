@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Keep it brief!
 
+## [0.18.1] - 2026-11-28
+
+- Start linked Firestore transcripts from the newest matching segment. Report ambiguous matches, cycles, and chains that exceed the limit.
+- Fetch all available spans for each linked trace, within the query limit and requested span scope. Report truncated lookups while keeping the primary chat capture.
+- Redact sensitive fields in replay receipts and protect source captures and recipes from output-path collisions.
+
 ## [0.18.0] - 2026-10-30
 
 - Added opt-in Logfire v2 queries, with safer credential diagnostics and health checks.

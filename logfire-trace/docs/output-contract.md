@@ -21,6 +21,11 @@ Successful fetches always save JSON. The path is printed as an absolute
 `--output-dir DIR`, then config `output_dir`; the fallback is `./logs/` under
 the current working directory. Linked captures use the same directory.
 
+For a chat with linked traces, the CLI saves a separate sibling file for each
+trace. The primary chat is saved before linked lookups begin. A linked lookup
+that exceeds 10,000 spans reports the limit on stderr and keeps the chat
+capture.
+
 ### Query route compatibility
 
 `query_route` selects `v1` or `v2` per profile; omission selects v1.
@@ -67,6 +72,9 @@ Live receipt paths use `--output-dir`, then `LFT_OUTPUT_DIR`, then config
 `replay_output_dir`, and finally `./logs/replay/`. Receipt files keep the
 `lft.replay.receipt/v2` schema and are written once per provider attempt,
 including failures and timeouts.
+
+Replay receipts redact sensitive fields. Choose aggregate `--output` paths
+separate from the input capture and recipe files.
 
 ## Save once, analyze repeatedly
 

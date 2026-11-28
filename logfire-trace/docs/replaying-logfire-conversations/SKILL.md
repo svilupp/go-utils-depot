@@ -44,6 +44,10 @@ to override the receipt folder. Inspection and dry-run commands do not create
 receipts. v1 remains readable. Same `input_sha` under one `source_trace_id` =
 noise samples; different `input_sha` = a variant.
 
+Receipts redact sensitive fields. Keep captures and receipts private and use
+a separate file for aggregate `--output` so it cannot collide with the replay
+input or its recipe.
+
 ```bash
 logfire-trace replay trace.json
 jq -r '.input_sha + " " + .input.model' logs/replay/*.json | sort | uniq -c
