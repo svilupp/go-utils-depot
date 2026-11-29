@@ -57,6 +57,10 @@ Start the review and let the command runner yield once stderr prints the review 
 
 The first review starts the inbox daemon on `127.0.0.1:38743`. Open the private inbox link or click **Inbox** in an owner review. Use the files and submitting folder to find the request, then choose **Open**. Keep the owner link private. It can list and dismiss every pending review.
 
+**Waiting** includes pending requests after the CLI stops. Use **All**, **Finished**, or **Dismissed** to find saved requests. **Sort** orders the view by name or submission date. **Group by repo** keeps each repo's worktrees together. Finish and Dismiss return to the same view. **View handoff** reads the saved result of a finished review.
+
+Use **Preview** to see the current file at its recorded path in a read-only view, including after dismissal. If the file moved or was deleted, the preview shows the recorded path and an error. If two requests have the same title, compare their review IDs and export names to identify the intended request.
+
 The user selects a subject, comments, and sends with Cmd/Ctrl+Enter. Annotation mode saves notes and item judgments; AI-assisted modes also show replies and any permitted proposals. Voice is optional. Leave Send and Finish to the user unless explicitly asked to operate them.
 
 Codex AI reviews show **Speed** in the header: **Default**, **Fast**, or **Ultrafast**. The requested tier persists across resume and applies to later turns without changing reasoning effort. Annotation-only reviews hide the selector because no AI review turns run. Cloop checks the local Codex catalog before starting a turn and downgrades a known unsupported tier from Ultrafast to Fast to Default. It does not retry a turn that may have run. Unknown models or stale cached metadata leave the choice to Codex; a requested tier does not prove delivered speed. An installed Cloop update takes effect in new server processes; an already-running shared server uses its loaded version until restarted.

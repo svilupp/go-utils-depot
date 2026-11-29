@@ -5,7 +5,7 @@ Annotate and rate document batches without an AI provider, or discuss selected
 artifacts with an AI reviewer through Cloop. The shared inbox keeps pending
 reviews available after the calling command exits.
 
-Release `revlet/v0.5.0`.
+Release `revlet/v0.5.1`.
 
 ## Install
 
@@ -47,9 +47,20 @@ See [batch annotation](docs/using-revlet-cli/references/annotation.md).
 
 The first review starts the inbox daemon on `127.0.0.1:38743`. Use the
 private link printed as `revlet: inbox` or click **Inbox** in an owner review.
-Select **Open** on the request to resume work. **Dismiss** closes the request
-and returns exit status `1` to any waiting caller. Saved feedback stays in
-review history.
+
+**Waiting** shows requests that need a decision. Switch to **All**,
+**Finished**, or **Dismissed** to find saved requests. **Sort** orders them by
+name or submission date. **Group by repo** keeps worktrees from the same
+repository together.
+
+Select **Open** to continue a review or **View handoff** to read a finished
+result. **Preview** opens the current Markdown or HTML file at its recorded
+path in a read-only view. For requests with the same title, compare their
+review IDs and any export names shown.
+
+Finish and Dismiss keep the current inbox view. **Dismiss** closes the request
+and returns exit status `1` to any waiting caller. Saved feedback stays in review
+history.
 
 Ctrl-C stops the CLI from waiting. The review remains available in the inbox.
 Saved notes, ratings, and snapshots survive a daemon restart. Use

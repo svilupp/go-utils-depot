@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 - 2026-11-28
+
+- Filter the inbox by status, sort by name or submission date, and group
+  worktrees by repository.
+- Preview the current file in a read-only view and open saved handoffs from
+  finished requests.
+- Identify requests with duplicate titles and keep the current inbox view
+  after Finish or Dismiss.
+- Fix Tailscale HTTPS startup on macOS.
+
 ## 0.5.0 - 2026-11-28
 
 - Add a shared review inbox. Open or dismiss pending reviews by file and
