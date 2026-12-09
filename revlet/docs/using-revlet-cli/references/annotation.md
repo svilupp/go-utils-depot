@@ -26,6 +26,19 @@ Each file becomes one item. Repeat `--enum` or `--ordered-enum` for more fields.
 
 Wait for save confirmation before closing the tab. If saving fails, keep the draft and retry with the same request identity. Acknowledged notes persist even if an AI reply fails.
 
+## Save an overall comment from the terminal
+
+```sh
+revlet inbox list
+revlet inbox status rvw_0123456789abcdef --pass 1
+revlet inbox note rvw_0123456789abcdef 'Check the price and delivery claim.' --pass 1 --revision 4 --item item-2 --request-id price-check-01
+revlet inbox note rvw_0123456789abcdef - --pass 1 --item item-2 < overall.md
+```
+
+The command sets the item's overall comment and saves it in annotation history. Take `--pass` and `--revision` from the status you read. A new save fails if either has changed. While the pass is waiting, reuse `--request-id` with the same text and item to recover the original save receipt. A revision conflict calls for a fresh status read before deciding whether to replace the comment. Saving an overall comment makes no AI request.
+
+If a note from an older Revlet has a request ID without a saved pass, use `revlet export` to inspect it after a reopen.
+
 ## Group related documents
 
 A manifest groups an answer and its supporting documents into one review item.

@@ -38,6 +38,10 @@ checkout, inspect the retained worktree before retrying.
 ## Remove
 
 Preview with `ghwt rm --dry-run "$WORKTREE"` or `ghwt clean --merged --json`.
-Bulk cleanup requires `--yes`. Inspect dirty files and detached commits
+`clean --merged` also matches branch worktrees against merged GitHub PRs.
+Bulk cleanup requires `--yes`. JSON reports `unique_bytes` (what removal
+frees), `full_bytes`, `freed_bytes` for `clean`, and each deleted or kept
+branch with a reason. Removal deletes ghwt-created branches only when they
+are merged or contained in a remote-tracking ref or merged PR. Inspect dirty files and detached commits
 before considering `--force`. Keep JSON results private when they contain
 local paths or repository names.

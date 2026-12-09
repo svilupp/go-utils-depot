@@ -12,7 +12,23 @@ revlet --driver claude --parent "$CLAUDE_SESSION_ID" design.md
 revlet --standalone --driver pi --model openai/gpt-4o-mini design.md
 ```
 
-In assisted file mode, one invocation creates one review across all selected files. `revlet resume rvw_0123456789abcdef` continues the saved provider child; a second invocation starts a new review.
+In File Edit mode, one invocation creates one review across all selected files. `revlet resume rvw_0123456789abcdef` continues the saved review conversation. A second invocation with file paths starts a new review.
+
+## Edit source in File Edit
+
+Cmd+click a rendered `.md` or `.markdown` block (Ctrl+click on Windows or Linux) or select its pencil. If Revlet cannot isolate the block, the same action opens the whole file at a suggested line. Toolbar **Edit source** opens the whole file, including for `.html` and `.htm`.
+
+Press Enter or **Save & close** to save the draft in `work/` without calling the reviewer. Shift+Enter inserts a newline. Click outside or press Escape before submitting to discard the buffer. If the file changes while you edit, the editor keeps your text and offers **Copy draft** and **Open latest**. Use **Recover draft** in the same tab to reopen a parked buffer after Finish.
+
+An active File Edit link grants access to raw source and draft editing, including when shared over Tailscale. Annotation, website, live, and inbox previews stay read-only.
+
+## Compare drafts in File Edit
+
+After the first draft edit, open **Changes** beside the file name to compare the latest edit with the immediately preceding draft. Choose an earlier entry or click **View change** under the reply that produced it. The unified diff shows Markdown or HTML source and highlights small word changes. Entries identify **Human edit**, **Reviewer edit**, **Undo**, **Redo**, and **Restore**.
+
+The toolbar's **Undo last draft change** and **Redo last undo** act on the open file. Use **Restore before** or **Restore after** to recover either side of a retained entry. A save or restore that changes the draft clears Redo for that file.
+
+Each pending pass retains up to ten visible changes per file, within a 64 MiB compressed budget across the review. Revlet also protects one predecessor per changed file for Undo or Redo. Reload and resume keep this history within the same pass. A new pass starts its history from the current draft. Save and Restore receipts remain available for their original pass. After an interrupted **Finish & apply**, reopen the review and choose **Retry Finish** to continue from the saved targets.
 
 ## Self-contained HTML brief
 
@@ -26,6 +42,6 @@ Copy the optional [brief](../assets/brief.html). Prefer semantic headings, short
 </section>
 ```
 
-Revlet isolates previews in an opaque-origin sandbox. Author scripts, event handlers, embedded frames, external stylesheets and form submission are disabled. Inline styles, SVG, MathML, text inputs and native details can be reviewed. The stored original is preserved for the reviewer. Assisted file reviews apply approved proposals only on Finish; annotation inputs stay read-only.
+Revlet isolates previews in an opaque-origin sandbox. Author scripts, event handlers, embedded frames, external stylesheets and form submission are disabled. Inline styles, SVG, MathML, text inputs and native details can be reviewed. In File Edit mode, Cmd/Ctrl+click an element in the preview or choose **Edit source** to edit the whole HTML file. Save to refresh the isolated preview.
 
 Semantic IDs improve stability. Elements without IDs receive deterministic DOM-path anchors. Duplicate IDs receive distinct suffixes. Clicking inside an SVG initially selects the whole SVG when no deeper anchor exists.

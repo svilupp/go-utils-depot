@@ -1,11 +1,11 @@
 # Revlet
 
-Review Markdown, HTML, website snapshots, or live Chromium tabs in a browser.
-Annotate and rate document batches without an AI provider, or discuss selected
-artifacts with an AI reviewer through Cloop. The shared inbox keeps pending
+Edit and review Markdown, HTML, website snapshots, or live Chromium tabs in a
+browser. Annotate and rate document batches without an AI provider, edit drafts
+directly, or discuss selected artifacts with an AI reviewer through Cloop. The shared inbox keeps pending
 reviews available after the calling command exits.
 
-Release `revlet/v0.5.1`.
+Release `revlet/v0.6.2`.
 
 ## Install
 
@@ -58,14 +58,21 @@ result. **Preview** opens the current Markdown or HTML file at its recorded
 path in a read-only view. For requests with the same title, compare their
 review IDs and any export names shown.
 
-Finish and Dismiss keep the current inbox view. **Dismiss** closes the request
-and returns exit status `1` to any waiting caller. Saved feedback stays in review
-history.
+Finish and Dismiss keep the current inbox view. **Dismiss** closes one request;
+**Dismiss all** closes the waiting requests shown after confirmation. Waiting
+callers receive exit status `1`. Saved feedback stays in review history.
+
+From a terminal, `revlet inbox list` prints waiting reviews as JSON,
+`revlet inbox status <id> --pass <n>` reads one pass, `revlet inbox dismiss`
+closes selected passes (`--all --dry-run` previews a batch), and
+`revlet inbox note` saves an annotation item's overall comment.
 
 Ctrl-C stops the CLI from waiting. The review remains available in the inbox.
 Saved notes, ratings, and snapshots survive a daemon restart. Use
 `revlet list` to find a review ID, `revlet resume <review-id>` to reopen the
 review, or `revlet show <review-id>` to read its latest completed handoff.
+`revlet daemon restart` starts or restarts the inbox without a review ID; add
+`--tailscale` to restore HTTPS access for existing review and inbox links.
 
 ## Review over Tailscale
 
@@ -109,6 +116,21 @@ Revlet reuses a compatible local Cloop server or starts a private instance.
 shows its fields. Driver authentication stays with the installed CLIs. Voice is
 optional and requires transcription credentials; audio goes to that service.
 
+## File Edit
+
+`revlet file.md page.html` opens a File Edit review. Cmd/Ctrl+click a rendered
+Markdown block, or choose its pencil, to edit its raw source; **Edit source**
+opens the whole Markdown or HTML file. Enter or **Save & close** saves the
+working draft without calling the reviewer, and Shift+Enter inserts a newline.
+
+**Changes** beside the file name shows up to ten recent diffs per file from
+human edits, reviewer edits, Undo, Redo, and Restore. Restore either side of a
+retained diff, or use the toolbar to undo or redo the last draft change. History
+survives reload and resume of a pending pass. **Finish & apply** checks the
+original hashes and writes the current drafts; an interrupted Finish can be
+resumed from the saved targets. An active File Edit link, including one shared
+over Tailscale, grants raw source and draft editing.
+
 For Codex review turns, use the header **Speed** control to choose Default,
 Fast, or Ultrafast. The choice applies to later turns and persists on resume.
 
@@ -118,10 +140,12 @@ Fast, or Ultrafast. The choice applies to later turns and persists on resume.
 | --- | --- |
 | `annotate` | Human notes, custom enums, ratings, selection, and optional AI follow-ups |
 | `export` | Export saved judgments as JSON on stdout or write a JSON or CSV file |
-| `revlet file.md page.html` | Assisted review and scoped file proposals |
+| `revlet file.md page.html` | File Edit: draft editing, diffs, and optional AI proposals |
 | `website` | Read-only anonymous server-HTML snapshot |
 | `live` | Read-only evidence from an explicitly selected local Chromium tab |
 | `resume`, `list`, `show` | Reopen a review, list saved status, or read the latest handoff |
+| `inbox` | List, inspect, or dismiss inbox passes and save overall comments |
+| `daemon restart` | Start or restart the inbox daemon |
 | `diagnostics` | Export typed operation logs and count-only summaries |
 | `check`, `init`, `schema`, `version` | Setup and machine-readable discovery |
 | `clean` | Remove disposable cache. Add `--reviews` to include eligible inactive reviews. |
@@ -133,7 +157,7 @@ Use `--help` on each command for flags. Live setup and limitations are in
 
 Select a block or evidence card, enter a comment, and press **Send** or
 **Cmd/Ctrl+Enter**. Dictation is optional. **Finish & apply** checks the original
-files before applying proposals. **Finish review** saves the handoff in
+files before applying the current drafts. **Finish review** saves the handoff in
 annotation, website, and live modes. Those modes keep the originals read-only.
 
 Use **Zen** in the header for full-width reading. **Exit Zen** or **Escape**

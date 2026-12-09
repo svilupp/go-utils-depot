@@ -33,12 +33,16 @@ a different base or remote.
 
 - `ghwt new` defaults to the `env` copy profile. Use `--no-copy` to skip all
   local copies, including the configured `[copy].always` patterns.
-- Eligible new branches use copy-on-write for tracked files on macOS APFS.
-  The template stays on the worktree volume. Use `--no-cow` for a regular
-  Git checkout.
+- Eligible new branches and pull requests use copy-on-write for tracked
+  files on macOS APFS. The template stays on the worktree volume. Use
+  `--no-cow` for a regular Git checkout.
+- `ghwt ls` and `ghwt clean` report UNIQUE (space that removal frees) and
+  FULL (space with shared blocks counted) sizes.
 - Use `ghwt rm --dry-run "$WORKTREE"` with a path from `ghwt ls` before
-  removing it. `ghwt clean --merged` previews bulk cleanup. Add `--yes` to
-  remove the selected worktrees.
+  removing it. `ghwt clean --merged` previews bulk cleanup, including branch
+  worktrees whose GitHub PR merged. Add `--yes` to remove the selected
+  worktrees. Removal also deletes ghwt-created branches that are merged or
+  pushed; branches with local-only commits are kept unless `--force`.
 
 The registry lives at `~/.config/ghwt/config.toml`. Use `--json` for scripts.
 See the [usage skill](docs/using-ghwt-cli/SKILL.md) and [changelog](CHANGELOG.md).

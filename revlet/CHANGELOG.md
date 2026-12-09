@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.6.2 - 2026-12-07
+
+- Add `revlet daemon restart` to start or restart the inbox without a review ID. Pass `--tailscale` to restore HTTPS access through existing review and inbox links.
+
+## 0.6.1 - 2026-12-03
+
+- Resume an interrupted Finish from the saved draft targets. Revlet freezes edits during recovery and publishes the handoff after it verifies the originals.
+- Check a lost Save, Undo, Redo, or Restore acknowledgement after Finish or resume. Use **Recover draft** to reopen or copy a parked buffer in the same tab.
+- Bind notes and dictation to the Markdown or HTML revision selected in the browser. A moved source target can leave a saved note waiting for reselection.
+- Keep Finish and editor controls reachable on narrow or zoomed screens. Preserve the editor during selection drags, restore focus to a valid target, and open the full Markdown file when a block owns hidden link definitions.
+
+## 0.6.0 - 2026-12-03
+
+- File Edit shows up to ten recent diffs per file, with links from reviewer replies. History survives reload and resume of a pending review.
+- Open raw Markdown from a rendered block with Cmd/Ctrl+click or its pencil. One action opens the whole file if the block source is ambiguous. Toolbar **Edit source** opens the whole Markdown or HTML file. Cmd/Ctrl+click in the isolated HTML preview also opens the whole file.
+- Press Enter or choose **Save & close** to save the working draft without calling the reviewer. Shift+Enter inserts a newline. Clicking outside before submission discards the buffer. **Finish & apply** checks original hashes and applies the current drafts.
+- Undo the last draft change or redo the last undo for the current file. **Changes** records human and reviewer edits, Undo, Redo, and Restore. Restore either side of a retained diff, or use the toolbar to recover the immediate predecessor even if its diff was evicted.
+- Keep the Finish button fully visible on phone-width reviews.
+
+## 0.5.2 - 2026-12-02
+
+- Add **Dismiss all** to close the waiting reviews shown in the inbox after confirmation.
+- Add CLI commands to list and dismiss inbox requests and save an annotation item's overall comment.
+- Read exact inbox passes, preview and apply selected dismissal batches, and guard note saves by revision.
+- Name the default AI-assisted file workflow **File Edit** in CLI help and the Revlet skill.
+
 ## 0.5.1 - 2026-11-28
 
 - Filter the inbox by status, sort by name or submission date, and group

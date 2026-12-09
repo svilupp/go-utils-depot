@@ -6,9 +6,6 @@ The format is based on Keep a Changelog, adapted for this repository.
 
 ## [Unreleased]
 
-### Fixed
-
-
 ## [0.16.0] - 2026-09-15
 
 ### Added

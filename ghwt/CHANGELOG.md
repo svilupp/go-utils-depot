@@ -5,6 +5,26 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- `ls` and `clean` report UNIQUE (disk space only this worktree holds; what removal frees) and FULL (space with shared blocks counted). JSON adds `full_bytes` and `unique_bytes`; `size_bytes` keeps its meaning. `ls` prints a shared-space footer; `clean` reports `freed_bytes`.
+- `ls` and `clean` discover worktrees whose clone is not registered.
+- `clean --merged` matches branch worktrees against merged GitHub PRs (one `gh` listing per repo).
+- `rm` and `clean` JSON report deleted and kept branches with a reason.
+
+### Changed
+
+- PR worktrees, including `--detach`, use copy-on-write.
+- Concurrent creations wait up to 3 min for the template lock instead of falling back to a regular checkout.
+- When the base moves, the template is cloned and only changed paths are rewritten, so worktrees from different commits keep sharing blocks.
+- Removal deletes ghwt-created branches when Git considers them merged, a remote-tracking ref contains the tip, or a merged PR contains it. Branches with local-only commits are kept unless `--force`.
+
+### Fixed
+
+- Untracked `.DS_Store` no longer marks a worktree dirty. When Git unregisters a worktree but leaves files behind (Finder litter, read-only dirs), ghwt finishes the delete.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

@@ -106,7 +106,8 @@ notion profile list
 ## Agent Notes
 
 - `page get` returns properties and metadata. Use `block children` for actual page content.
-- If the default profile is `work-mcp`, plain `notion search ...`, `notion page get <url>`, and `notion mcp ...` all use hosted Notion MCP by default without `--profile`.
+- With a hosted MCP default profile, `notion search`, `notion page get`, `notion comment list`, and `notion mcp` use that connection without `--profile`.
+- For `notion comment list --block-id <page-id>` on hosted MCP, pass the page ID. Use `--include-all-blocks`, `--include-resolved`, and `--discussion-id` to control the result.
 - `--all` follows cursor-based pagination and merges paginated list responses.
 - Prefer `@file.json` for page create/update, block append, and data source create/update payloads.
 - `search --filter-type database` is accepted as an alias for `data_source`.
