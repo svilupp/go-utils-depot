@@ -29,7 +29,7 @@ fi
 REGISTERED_TOOLS=(
   sotto notion wipd newrelicexplorer sentryexplorer openrouterexplorer linear logfire-trace
   logfire-viewer agent-playbooks slack argocdexplorer
-  lightdashctl dbexplorer firestoreexplorer agenticforge revlet ghwt
+  lightdashctl dbexplorer firestoreexplorer agenticforge revlet ghwt agentio
 )
 
 TOOL="${1:?Usage: release.sh <tool> <version>  OR  release.sh <source-dir> <tool> <version>}"
@@ -107,9 +107,10 @@ PLATFORMS=(
 )
 
 # lightdashctl's bundle lock and dbexplorer's activity log use Unix file
-# locking. Keep both releases usable on supported targets until the source
-# modules add Windows implementations.
-if [ "$TOOL" = "lightdashctl" ] || [ "$TOOL" = "dbexplorer" ]; then
+# locking, and agentio's job stores use Unix file handles. Keep these releases
+# usable on supported targets until the source modules add Windows
+# implementations.
+if [ "$TOOL" = "lightdashctl" ] || [ "$TOOL" = "dbexplorer" ] || [ "$TOOL" = "agentio" ]; then
   PLATFORMS=(
     "linux/amd64"
     "linux/arm64"

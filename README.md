@@ -43,6 +43,7 @@ export PATH="$HOME/.local/bin:$PATH"
 | [agenticforge](agenticforge/) | Plan-first installer for CLIs, configs, and agent skills (`agf`) | `eget svilupp/go-utils-depot --tag 'agenticforge/' --to ~/.local/bin` |
 | [revlet](revlet/) | Browser document review, batch annotation, and optional AI assistance | `eget svilupp/go-utils-depot --tag 'revlet/' --file 'revlet' --to ~/.local/bin` |
 | [ghwt](ghwt/) | Create, inspect, and clean up Git worktrees for branches and pull requests | `eget svilupp/go-utils-depot --tag 'ghwt/' --to ~/.local/bin` |
+| [agentio](agentio/) | Run long local jobs and read large logs through small, bounded JSON replies | `eget svilupp/go-utils-depot --tag 'agentio/' --to ~/.local/bin` |
 
 ## Updating
 
@@ -65,6 +66,6 @@ Tools are built for these platforms where the source module supports them:
 | Linux | amd64, arm64 |
 | Windows | amd64 |
 
-`lightdashctl` and `dbexplorer` currently ship macOS and Linux binaries only.
+`lightdashctl`, `dbexplorer` and `agentio` currently ship macOS and Linux binaries only.
 Revlet's live-browser mode requires extracting its complete platform archive;
 see [Revlet installation](revlet/#install).

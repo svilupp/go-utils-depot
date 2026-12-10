@@ -34,7 +34,7 @@ Binaries are cross-compiled locally and uploaded via `gh`:
 ./scripts/release.sh ../path-to-source/logfire-trace logfire-trace v0.6.0
 ```
 
-Builds static binaries for each tool's supported platforms, packages them, generates checksums, and creates a GitHub release tagged `<tool>/<version>`. `lightdashctl` and `dbexplorer` currently ship macOS and Linux binaries only because their source modules use Unix file locking.
+Builds static binaries for each tool's supported platforms, packages them, generates checksums, and creates a GitHub release tagged `<tool>/<version>`. `lightdashctl`, `dbexplorer` and `agentio` currently ship macOS and Linux binaries only because their source modules use Unix file locking and file handles.
 
 Requires `go` and `gh` authenticated with release permission for this repository.
 To use the two-argument form, set `RELEASE_SOURCE_ROOT=/path/to/sources`
