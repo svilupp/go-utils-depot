@@ -29,7 +29,7 @@ fi
 REGISTERED_TOOLS=(
   sotto notion wipd newrelicexplorer sentryexplorer openrouterexplorer linear logfire-trace
   logfire-viewer agent-playbooks slack argocdexplorer
-  lightdashctl dbexplorer firestoreexplorer agenticforge revlet ghwt agentio
+  lightdashctl dbexplorer firestoreexplorer agenticforge revlet ghwt agentio learnlog
 )
 
 TOOL="${1:?Usage: release.sh <tool> <version>  OR  release.sh <source-dir> <tool> <version>}"
@@ -89,6 +89,10 @@ COMMIT=$(git -C "$SOURCE_DIR" rev-parse --short HEAD 2>/dev/null || echo "unknow
 BUILD_TIME=$(date -u '+%Y-%m-%d_%H:%M:%S')
 if [ "$TOOL" = "agent-playbooks" ]; then
   LDFLAGS="-s -w -X main.version=${VERSION}"
+elif [ "$TOOL" = "learnlog" ]; then
+  # learnlog's main.version is the ledger format constant; its release
+  # version lives in main.buildVersion.
+  LDFLAGS="-s -w -X main.buildVersion=${VERSION}"
 else
   LDFLAGS="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildTime=${BUILD_TIME}"
 fi

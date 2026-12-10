@@ -43,6 +43,7 @@ export PATH="$HOME/.local/bin:$PATH"
 | [agenticforge](agenticforge/) | Plan-first installer for CLIs, configs, and agent skills (`agf`) | `eget svilupp/go-utils-depot --tag 'agenticforge/' --to ~/.local/bin` |
 | [revlet](revlet/) | Browser document review, batch annotation, and optional AI assistance | `eget svilupp/go-utils-depot --tag 'revlet/' --file 'revlet' --to ~/.local/bin` |
 | [ghwt](ghwt/) | Create, inspect, and clean up Git worktrees for branches and pull requests | `eget svilupp/go-utils-depot --tag 'ghwt/' --to ~/.local/bin` |
+| [learnlog](learnlog/) | Track issues and proposals from completed Codex and Claude sessions in a local ledger | `eget svilupp/go-utils-depot --tag 'learnlog/' --to ~/.local/bin` |
 | [agentio](agentio/) | Run long local jobs and read large logs through small, bounded JSON replies | `eget svilupp/go-utils-depot --tag 'agentio/' --to ~/.local/bin` |
 
 ## Updating

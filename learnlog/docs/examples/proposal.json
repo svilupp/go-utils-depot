@@ -1,0 +1,6 @@
+{
+  "title": "Check the deployed build ID",
+  "description": "Have the release smoke compare the deployed build ID to the candidate. Check that the smoke fails against the previous build.",
+  "group": "verification",
+  "kind": "change"
+}

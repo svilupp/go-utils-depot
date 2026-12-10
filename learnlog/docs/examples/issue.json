@@ -1,0 +1,9 @@
+{
+  "title": "Smoke checks the old build",
+  "description": "The smoke passed against the previous build. The release candidate remained unverified at handoff.",
+  "labels": ["verification"],
+  "severity": "medium",
+  "repository": "github.com/example/labs",
+  "package_path": "apps/checkout",
+  "tool": "smoke"
+}
