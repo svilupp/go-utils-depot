@@ -5,6 +5,8 @@ description: Use dbexplorer (dbx) to find database meanings and run bounded, par
 
 # Answer database questions with dbx
 
+`dbx self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file.
+
 Use `dbexplorer` in scripts and agent commands. `dbx` is an optional shell
 alias.
 
