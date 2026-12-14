@@ -1,29 +1,31 @@
 # Agentio glossary
 
 Use values returned by the CLI. Byte ranges are zero-based and half-open:
-`[0, 4]` covers bytes 0 through 3. CLI 0.3.0 uses JSON protocol `v:1`.
+`[0, 4]` covers bytes 0 through 3. CLI 0.4.0 uses JSON protocol `v:2`.
 
 | Term | Meaning |
 | --- | --- |
-| `job` | A legacy job ID in run/wait receipts. In a watch reply, a nested object describing the process outcome. |
-| `ref` | A reference to a job, log, capture or namespace. New `aio:STORE:REFERENCE` handles locate the original store through a local registry. Bare IDs require their original state directory. |
+| `job` | In a watch reply, a nested object describing the process outcome. A bare job ID string appears only where no store identity is known; replies otherwise identify jobs by `ref`. |
+| `ref` | A reference to a job, log, capture or namespace. `aio:STORE:REFERENCE` handles locate the original store through a local registry. A job ref is 26 characters of lowercase base32, such as `aio:k3fqx2ma:j7q2mzxkra4cd`; earlier 32-hex refs return `INVALID_REF`. Bare IDs require their original state directory. |
 | Temporary store | A disposable store under a system temporary directory. Fresh work can use a new store after cleanup. Qualified handles keep their original store identity. |
 | Namespace | A label grouping jobs for discovery and namespace observation. `--ns` overrides `AGENTIO_NS`; it is not a security boundary or extra store capacity. |
 | `label` | Optional job name supplied by `run --label`. Listings and single-job observations include it when it fits; `describe JOB` retains the full label. |
 | Effective response budget | The requested `--budget` or `--budget-bytes`, floored at 512 bytes, or 2,048 for watch. The default is 4,096; values above 1 MiB are rejected. |
 | `status` | A check-once alias of `wait --timeout 0s`. Nonzero timeouts are rejected. |
 | `jobs` | A bounded job listing, also called `list` or `ls`. `--recent` includes retained completed jobs. |
-| Launch key | An optional caller key scoped to a store and namespace. Matching argv and cwd observe the same retained job. |
+| Launch key | An optional caller key scoped to a store and namespace. Matching argv, cwd and capture mode observe the same retained job. |
+| Capture mode | `run` and `check` merge stdout and stderr into one `output` stream by default (shell `2>&1` order). `--split` keeps `stdout` and `stderr` separate. Reading a stream the job did not capture returns `STREAM_NOT_CAPTURED`. |
+| Quiet success | Stored on a job by `check` or `run --quiet-success`. A clean success replies with only `state` and `ref`, including on a later `wait` or `status`; `wait --show` shows the output. |
 | `--timeout` / `--max-wait` | Equivalent observation duration flags on wait and watch. A timeout leaves the child running. Wait has no default limit; watch defaults to 20s. |
 | `next` | Another page of a legacy namespace snapshot, jobs listing or map. Pass it to the same command's `--after`. |
 | `cursor` | A continuation for the command that returned it. Watch, legacy namespace wait, read, prune and report-page tokens are distinct. Each consumer owns its position. |
 | `more` | More material remains in this bounded response's selection. Continue immediately with the returned cursor. It does not establish whether the child is still running. |
-| `preview` | Optional terminal single-job evidence: `empty` means both streams are empty, `raw` contains both complete UTF-8 streams, and `summary` describes a scoped recognized result and source ranges. Absence does not mean silence. |
+| `preview` | Optional terminal single-job evidence: `empty` means the captured output is empty, `raw` contains the complete UTF-8 output (`output`, or `stdout`/`stderr` for a split job), and `summary` describes a scoped recognized result and source ranges. Absence does not mean silence. |
 | `follow_up.argv` | Optional generated `agentio read` argument vector for retained failure evidence absent from the excerpt; shares the preview byte cap. |
 | `preview.sampled` | Present as `true` when recognition skipped captured bytes. Other results may exist outside the inspected windows. Omitted after full inspection, but summaries remain scoped. |
 | `preview.parser` | Recognized output shape, not executable identity. `oxlint-json`, `ruff-json` and `test-json` summarize complete bounded reporter documents; `test-json` covers the shared Vitest/Jest shape. |
 | `observation` | Watch reports `changed`, `unchanged` or `timeout`. A timeout ends observation, not the child. Report pages use `live` to distinguish mutable summaries from immutable artifacts. |
-| `launch` | `not_started`, `acknowledged` or `unknown` in applicable job receipts. Never automatically repeat an unknown or acknowledged launch. |
+| `launch` | `not_started` or `unknown` on a refused launch (`state:error`), saying whether a child could have started. Replies with a job state omit it. Never automatically repeat an unknown launch. |
 | `job.state` | The process state in a watch reply. Only an observed exit establishes child success or failure. |
 | `capture.state` | The job's retained-log integrity in a watch reply. This is separate from process outcome and stage artifact integrity. |
 | Stage | A child-reported named step with optional parent, timestamps and outcome. It is not a verified application postcondition. |

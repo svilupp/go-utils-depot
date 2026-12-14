@@ -1,6 +1,6 @@
 ---
 name: using-agentio-cli
-description: Run and observe owned local subprocess jobs with agentio, inspect bounded logs and immutable file captures, and recover store capacity. Use when agentio is installed and a task needs durable local job handles or bounded artifact navigation. Native agent tasks require the host's own wait facility.
+description: Run commands through agentio in one call. Use `agentio check` for tests, linters, type checks and builds (silent on success, output on failure) and `agentio run --key --max-wait` for long jobs such as CI watches, deploys and Docker builds, polling with bounded `wait`/`watch`. Also inspects bounded logs and immutable file captures and recovers store capacity. Use when agentio is installed and a task runs checks, long-running jobs or needs bounded artifact navigation. Native agent tasks require the host's own wait facility.
 ---
 
 # Using agentio
@@ -13,27 +13,92 @@ agentio --version
 
 Put the install directory on `PATH`. Agentio runs on macOS and Linux.
 
-Agentio 0.3.1 uses JSON protocol `v:1`. See the [specification](references/SPEC.md)
+Before using v0.4.0 with existing jobs, finish them and export any receipts or logs you need. When v0.4.0 opens an older store, it deletes that store and starts fresh. The old job refs stop working. To preserve the old store, set `AGENTIO_STATE_DIR` and `AGENTIO_REGISTRY_DIR` to fresh directories before using v0.4.0. Update JSON consumers for protocol `v:2`.
+
+Agentio 0.4.0 uses JSON protocol `v:2`. See the [specification](references/SPEC.md)
 and [glossary](references/GLOSSARY.md) for the CLI contract. Check the installed
 binary with `command -v agentio` and `agentio --version`.
 
-## Run, observe, inspect
+## Two kinds of work
 
-For a check you need before the next step, use plain `run`. After launch
-acknowledgement, it observes for up to five seconds and returns early when it
-sees the job finish. Use `--yield 0s` when you need the handle immediately, such
-as when you have independent work to do.
+**One call starts a job and returns its result.** `run` and `check` wait up to
+`--max-wait` (default 30s, or `AGENTIO_MAX_WAIT`) and return as soon as the job
+finishes. Never launch and then call `wait` in a separate step.
+
+| | Checks | Long jobs |
+|---|---|---|
+| Examples | tests, linters, type checks, builds, smoke checks | CI watches, deploys, Docker builds, migrations, full suites |
+| Command | `agentio check -- CMD` | `agentio run --key K --max-wait D -- CMD` |
+| On success | `state` and `ref` only, about 62 B | output shown when it fits |
+| On failure | complete output if it fits, else line-aligned tails | same |
+| Still running | exit 3; `wait REF --max-wait D` (stays quiet) | exit 3; poll with `wait` or `watch --logs` |
+
+### Checks: silent when they pass
 
 ```sh
-agentio run -- make check
-# If run returns a running job (exit 3), save its ref as REF.
-agentio wait "$REF" --max-wait 20s
+agentio check -- make test
+# {"ref":"aio:k3fqx2ma:j7q2mzxkra4cd","state":"succeeded","v":2}   exit 0
+agentio check -- sh -c 'npm run lint && npm run typecheck'
+# {"child_exit":1,"excerpt":{"data":"src/a.ts:3:7 error …","stream":"output"},…}   exit 1
 ```
+
+`check` is `run --quiet-success`. A pass costs one short line whatever the
+command printed; read the log only if you need it (`agentio read "$REF/output"`).
+A failure includes its output: complete when it fits the 4 KiB budget, otherwise
+its end from a line boundary plus a `follow_up.argv` read for the rest. The job
+stores its quiet mode: a later `wait REF` is quiet on success too; add `--show`
+to see the output. Run several checks in one `check` with `sh -c '… && …'` when one result
+suffices; that is cheaper than one agentio call per tool.
+
+### Long jobs: one bounded call, then poll
+
+```sh
+agentio run --key deploy-42 --max-wait 100s -- ./scripts/deploy.sh staging
+# Only if it returned state:running (exit 3), in the next call; repeat while exit 3:
+agentio wait "$REF" --max-wait 100s
+# Or follow new output as it arrives, continuing with the returned cursor:
+agentio watch "$REF" --logs --max-wait 100s
+```
+
+- Set `--max-wait` about 10 seconds below your tool-call timeout (Claude Code
+  defaults to 120s, so 100s). Always pass `--max-wait` to `wait`: without it,
+  wait has no limit and can outlive the tool call.
+- `--key` makes the launch recoverable. If a reply is lost (for example the host
+  killed the call), repeat the identical command with the same key: it reattaches
+  to the original job, finished or not, instead of starting another.
+- A killed or interrupted `run`, `check` or `wait` never cancels the job (only
+  `run --block` does). An interrupted bounded call exits 3 with
+  `state:interrupted` and the ref. A `run` interrupted before launch
+  acknowledgement returns `state:unknown` with `LAUNCH_UNCONFIRMED` (exit 4) and
+  the ref; observe it by ref, never rerun.
+- Use `run` (not `check`) when you need output on success, such as a report. A
+  keyed reattachment renders by the caller's verb: `run` shows, `check` is quiet.
+
+### Captured output
+
+stdout and stderr are merged by default into one stream in write order, like
+shell `2>&1`: read it with `agentio read "$REF/output"`, and a failure `excerpt`
+has `stream:"output"`. Add `--split` to `run` or `check` only when the streams
+must stay apart: then read `"$REF/stdout"` and `"$REF/stderr"`, and a failure
+has a stderr `excerpt` plus `stdout_excerpt`. Reading a stream the job did not
+capture returns `STREAM_NOT_CAPTURED` naming the available one. `--split` with a
+key used by a merged run returns `LAUNCH_KEY_CONFLICT`.
+
+### Avoid wasted calls
+
+- `run --detach` (or the old `--yield 0s`) followed by `wait`. Use `--detach`
+  only when you have other work to do before collecting the result, for example
+  several parallel jobs in one namespace collected with `wait --ns NAME`.
+- `wait` after a reply that is already terminal (`succeeded`, `failed`).
+- One `check` per tool when a single combined command would do.
+- `read` of a passing check's log when the pass is all you needed.
+
+## Replies and observation
 
 Use `--ns` or `AGENTIO_NS` to group related jobs. The default state directory is
 persistent. `--state-dir` and `AGENTIO_STATE_DIR` can select another store.
 Parse the JSON even on a nonzero exit. Save returned handles and process entries
-before advancing the cursor. Choose `--yield` and `--max-wait` windows that leave
+before advancing the cursor. Choose `--max-wait` windows that leave
 time for startup and serialization before the host deadline. If the host yields
 first, collect the original invocation's JSON with the host execution handle.
 The agentio job ref comes from that JSON.
@@ -50,18 +115,18 @@ The agentio job ref comes from that JSON.
 
 `watch REF` starts with a snapshot of job outcomes and child stages. Pass the
 returned cursor with `--after` to wait for changes. Add `--logs` on the first
-single-job watch for new stdout/stderr ranges. The cursor remembers this choice. Live output is opt-in so a noisy command does not cause repeated model turns.
+single-job watch for new output ranges. The cursor remembers this choice. Live output is opt-in so a noisy command does not cause repeated model turns.
 The default budget is 4,096 serialized bytes, including metadata, escaping and
 the cursor. `--budget` and `--budget-bytes` clamp to at least 512 bytes, or 2,048
 for watch. Values above 1 MiB fail before execution. `--timeout` and `--max-wait`
 are aliases on wait and watch; watch defaults to 20s, wait has no default limit.
 
 Inspect a terminal single-job `preview` before reading more output. `kind:empty`
-means both streams are empty; `kind:raw` gives both complete UTF-8 streams, with
-an omitted stream empty. `kind:summary` is a scoped recognized result with source
+means the output is empty; `kind:raw` gives the complete UTF-8 output as `output`
+(`stdout`/`stderr` for a split job), with an omitted stream empty. `kind:summary` is a scoped recognized result with source
 byte ranges, not necessarily a complete account of the output or job success.
 `sampled:true` means recognition skipped some captured bytes and can miss other
-results. It is omitted when both streams were fully inspected for recognition.
+results. It is omitted when all output was fully inspected for recognition.
 Absence of a preview does not mean silence. Preview and optional `follow_up.argv`
 share a 1,024-byte serialized cap within the response budget. `--no-preview` on
 `run`, `wait` or `watch` disables these additions, not failure excerpts or wait's
@@ -78,7 +143,7 @@ recognition requires the whole document within the shared 64 KiB read limit;
 unknown, ambiguous or truncated reports remain explicit-read cases. Use the
 child exit and capture fields for the job outcome. If a passing preview answers
 the question, no further read is needed. Full retained logs remain accessible by
-appending `/stdout` or `/stderr` to the job ref.
+appending `/output` (or `/stdout`, `/stderr` for a split job) to the job ref.
 
 Read a known path directly when more evidence is needed; use `map` when an index
 is needed. Child-printed paths are not followed automatically. A quiet wrapper's
@@ -96,7 +161,9 @@ to enumerate unknown jobs. Small-budget stage replies can use
 
 ## Handles and recovery
 
-Use the returned `ref` (`aio:STORE:REFERENCE`) for follow-up commands. It resolves
+Use the returned `ref` (`aio:STORE:REFERENCE`, such as
+`aio:k3fqx2ma:j7q2mzxkra4cd`) for follow-up commands; replies carry no separate
+job ID. Refs in the earlier 32-hex format return `INVALID_REF`. It resolves
 the original store through a local registry even if `AGENTIO_STATE_DIR` changes.
 An explicit `--state-dir` must match. Missing stores fail; they are never silently
 recreated for a qualified handle. After moving a store, register it with
@@ -111,14 +178,13 @@ database is gone. Launch keys apply to the original store. Use a persistent stor
 for retry receipts or evidence that should survive temporary cleanup.
 Agentio restores a missing quota marker from a valid ledger.
 
-The previous default was `agentio-<uid>` under the OS temporary directory. Wait
-for its jobs and commands to finish before moving the entire directory to a
-permanent location. Pass the original directory explicitly with bare IDs until
-the move.
+Agentio never upgrades a store written by an earlier build (32-hex `.store-id`
+or `.agentio-store-<32hex>` generation directories). It deletes that store's
+database, logs, captures, quota files and identity and starts fresh; unrelated
+files in the state directory are untouched. Old jobs and refs are gone.
 
-The legacy `job` ID and `cap:` references still work with their original state
-directory. For logs, append `/stdout` or `/stderr` to a qualified job handle, or
-use `job:JOB/stdout` with the original store.
+Bare `cap:` references still work with their original state directory. For
+logs, append `/output` (or `/stdout`, `/stderr` for a split job) to the job ref.
 
 ```sh
 agentio describe "$REF" --export ./job-receipt.json
@@ -146,7 +212,7 @@ selection.
 
 Use `run --key KEY` for retryable launches with closed stdin.
 Check `agentio run --help` when switching builds. Reuse the key in the original
-store and namespace to observe a retained job with matching argv and cwd.
+store and namespace to observe a retained job with matching argv, cwd and capture mode.
 A mismatch returns `LAUNCH_KEY_CONFLICT`. Use a fresh key for a new execution,
 including one testing changed source or environment. After pruning, the same
 key can start a fresh job. Use a listing when you only need to look up a ref.
@@ -157,8 +223,7 @@ key can start a fresh job. Use a listing when you only need to look up a ref.
 agentio read ./check.log --tail 2KiB --budget-bytes 4096
 agentio read ./report.md --section Failures
 agentio read "$CAPTURE_REF" --after "$CURSOR"
-agentio read "$REF/stderr" --tail 2KiB
-agentio read "$REF/stdout" --tail 2KiB
+agentio read "$REF/output" --tail 2KiB
 ```
 
 A direct path read captures up to 8 MiB and returns content immediately. Ordinary captures can be
@@ -192,11 +257,12 @@ limits bound input, work, depth, node count and accounted memory, not process RS
 Check scan completeness and parse errors. `INCOMPLETE_NODE` requires an explicit
 preview or a fresh larger observation. Missing captures return `STALE_REF`.
 
-Job logs retain up to 64 MiB: a 56 MiB prefix pool (4 MiB reserved for stderr),
-plus four rotating 1 MiB segments per stream. `coverage_ranges` lists retained
+Job logs retain up to 64 MiB: a 56 MiB prefix pool plus eight rotating 1 MiB
+segments of recent output (with `--split`, 4 MiB of the pool is reserved for
+stderr and each stream has four segments). `coverage_ranges` lists retained
 intervals; `lost` reports missing ranges. Check `state`, `lost`, `capture_error`
-and `size_bytes_complete` even when read exits 0. No cross-stream causal ordering
-is promised.
+and `size_bytes_complete` even when read exits 0. Split streams have no
+cross-stream causal ordering.
 
 ## Capacity and retained evidence
 
@@ -237,7 +303,7 @@ Do not bypass agentio merely because the shared store has hundreds of completed
 jobs or because those jobs came from other sessions. The cleanup policy handles
 that history. Real filesystem failures or protected data can still prevent work;
 inspect `error.cause` and status. `launch:not_started` on an allocation error
-means this call started no child. For an acknowledged or uncertain job, follow
+means this call started no child. For a launched or uncertain job, follow
 [the recovery guidance](#handles-and-recovery).
 
 Prune previews by default. Applying processes at most 16 candidates that fit
@@ -256,9 +322,8 @@ clients are writing. Pin job evidence with `store pin`; `store unpin` releases
 that protection. Retention changes affect future jobs only; durations range from
 `1h` to `8760h` (use `24h`, not `1d`).
 
-Schema-1 stores upgrade only when idle. Finish active jobs with a compatible
-binary and stop its launches before upgrading. Do not infer that a missing
-supervisor establishes success or makes deletion safe.
+Do not infer that a missing supervisor establishes success or makes deletion
+safe.
 
 ## Child stages
 
@@ -267,7 +332,8 @@ Every finished step retains its name, outcome, duration and captured combined
 log before acknowledgement, including successful nested steps. Job-owned captures
 remain until normal job cleanup, including after the outer job ends. Partial
 successful captures preserve the private source and print its path without
-changing child success. Applications can call:
+changing child success. Outside agentio it works as a standalone wrapper.
+Applications can call:
 
 ```sh
 "$AGENTIO_REPORT_BIN" report stage-start compile --label Compile
@@ -282,10 +348,9 @@ be complete, partial or failed. A publication error can return a retained
 artifact with `registration:unconfirmed`; keep that handle. Reports are
 `child_reported` evidence, not verified postconditions or process outcomes.
 
-## Existing controls
+## Other controls
 
-`run` executes argv after `--` directly. See the [bounded default and yield
-option](#run-observe-inspect). Use `--block` when the host can wait for completion.
+`run` executes argv after `--` directly. See [two kinds of work](#two-kinds-of-work). Use `--block` when a script must wait with no deadline.
 Stdin is closed unless you use `--stdin inherit` with `--block`.
 `status [JOB]` is `wait --timeout 0s`; it rejects nonzero timeouts. `wait JOB` has
 no built-in 600-second limit. A timed wait never cancels. Repeat bounded waits
@@ -303,13 +368,15 @@ processing represented entries. Single-job commands ignore the namespace filter.
 Use `cancel JOB` only when cancellation is requested. It sends TERM to the owned
 process group and escalates to KILL after five seconds if necessary. Inspect
 request and confirmation separately. Escaped descendants are outside containment.
-Interrupting `wait` or a keyed reattachment stops observation with exit 3.
+Interrupting `wait`, a bounded `run` or a keyed reattachment stops observation
+with exit 3.
 Interrupting the original `run --block` requests cancellation.
 
 `agentio self update` installs the latest release over the binary (needs `eget`;
 one JSON reply with `state` `updated`, `up_to_date` or `newer_than_release`). It
-touches no job store. Running jobs keep their old supervisor binary; finish
-active jobs of an older schema before updating. Failure is `SELF_UPDATE_FAILED`
+touches no job store. Running jobs keep their old supervisor binary. A new
+build deletes stores written by an earlier schema when it opens them, so finish
+jobs you still need before updating across schemas. Failure is `SELF_UPDATE_FAILED`
 with exit 2 and says whether the binary changed.
 
 Control exits are 0 success, 1 observed failure/confirmed cancellation, 2 control

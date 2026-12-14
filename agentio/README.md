@@ -18,18 +18,23 @@ agentio --version
 Put the install directory on `PATH`. Agentio runs on macOS and Linux. Update an
 installed binary with `agentio self update`, which needs `eget` on `PATH`.
 
+## Upgrade from v0.3.x
+
+Before using v0.4.0 with existing jobs, finish them and export any receipts or logs you need. When v0.4.0 opens an older store, it deletes that store and starts fresh. The old job refs stop working. To preserve the old store, set `AGENTIO_STATE_DIR` and `AGENTIO_REGISTRY_DIR` to fresh directories before using v0.4.0. Update JSON consumers for protocol `v:2`.
+
 ## Run a job
 
 ```sh
-agentio run -- make check
-# If run returns a running job (exit 3), save its ref as REF.
-agentio wait "$REF" --max-wait 20s
+agentio check -- make check
+agentio run --max-wait 30s -- your-command
 ```
 
-Plain `run` observes for up to five seconds and returns early when the job
-finishes. Use `--yield 0s` to get the handle at once and do other work, and
-`watch REF` to follow job stages. Every command prints one JSON object on
-stdout. Parse it before reading the exit code:
+`check` emits a minimal receipt on success and shows diagnostics on failure.
+`run` starts and observes the job in one call, waiting up to 30 seconds by
+default. If it returns a pending job, save its `ref` and use bounded
+`wait REF --max-wait 20s` calls. Use `--detach` to start a job in parallel.
+Operational commands emit one JSON object on stdout. Read `state` and `ref`
+before interpreting the exit code:
 
 | Exit | Meaning |
 | --- | --- |
@@ -42,10 +47,13 @@ stdout. Parse it before reading the exit code:
 ## Read output
 
 ```sh
-agentio read "$REF/stdout" --tail 2KiB
+agentio read "$REF/output" --tail 2KiB
 agentio read ./check.log --tail 2KiB
 agentio map ./report.md
 ```
+
+By default output is captured as one stream. Use `--split` to capture
+stdout and stderr separately.
 
 A finished job's reply includes a short `preview` when the output is small or
 in a recognized format, so check that before reading more. Job logs keep up to

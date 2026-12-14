@@ -1,21 +1,22 @@
 # agentio specification
 
-This specification records the CLI 0.3.0 contract (JSON `v:1`) and its release criteria. Check the installed binary and test results before relying on a particular build. The feature-request document contains proposals beyond this implemented scope.
+This specification records the CLI 0.4.0 contract (JSON `v:2`) and its release criteria. Check the installed binary and test results before relying on a particular build. The feature-request document contains proposals beyond this implemented scope.
 
 ## Interface and protocol
 
-Build an independent Go module and one Cobra binary for macOS and Linux. The public verbs are `run`, `watch`, `wait`, `cancel`, `jobs`, `describe`, `store`, `report`, `map`, and `read`. `list` and `ls` alias `jobs`; `status` is a check-once form of `wait`. Execute argv after `--` directly; never invoke a shell implicitly. Stdin is closed by default; `--stdin inherit` opts into inherited stdin and requires `--block`. PTYs are out of scope.
+Build an independent Go module and one Cobra binary for macOS and Linux. The public verbs are `run`, `watch`, `wait`, `cancel`, `jobs`, `describe`, `store`, `report`, `map`, and `read`. `list` and `ls` alias `jobs`; `check` aliases `run --quiet-success`; `run` and `check` capture merged output unless `--split` is given; `status` is a check-once form of `wait`. Execute argv after `--` directly; never invoke a shell implicitly. Stdin is closed by default; `--stdin inherit` opts into inherited stdin and requires `--block`. PTYs are out of scope.
 
-Every operational command produces one versioned JSON object on stdout, including errors. Cobra help and version are explicit human-readable exceptions; document and test them. No TTY-dependent format switch or progress heartbeat. Diagnostics must not corrupt the object. Version 1 uses `v: 1`, a state, and applicable job, cursor, artifact, and error fields. Routine receipts should remain compact; qualified references and state can exceed 256 bytes. Clamp parsed budgets below 512 bytes to 512; watch clamps to 2,048. Reject values above 1 MiB before execution. Argument-parse errors use at least the 512-byte envelope. The complete serialized response defaults to at most 4 KiB, including escaping, paths, errors and continuation tokens, and stays within the effective budget. A failure excerpt is explicitly labelled and uses at most 2 KiB within that cap. When stderr exists, an additional bounded stdout excerpt can expose diagnostics hidden by a generic stderr failure. Both share the response budget and take priority over job labels. `--budget-bytes` and `--budget` name the same serialized-byte limit. Map responses are a single valid JSON object formatted across at most 20 physical lines, with at most one node on each node line and controls escaped. Other responses may be compact single-line JSON.
+Every operational command produces one versioned JSON object on stdout, including errors. Cobra help and version are explicit human-readable exceptions; document and test them. No TTY-dependent format switch or progress heartbeat. Diagnostics must not corrupt the object. Version 2 uses `v: 2`, a state, and applicable ref, cursor, artifact, and error fields. Replies identify a job only by its `ref`; a bare `job` ID appears only where no store identity is known. `launch` appears only on `state:error` replies, where it says whether a child could have started. Routine receipts should remain compact; qualified references and state can exceed 256 bytes. Clamp parsed budgets below 512 bytes to 512; watch clamps to 2,048. Reject values above 1 MiB before execution. Argument-parse errors use at least the 512-byte envelope. The complete serialized response defaults to at most 4 KiB, including escaping, paths, errors and continuation tokens, and stays within the effective budget. A failure excerpt is explicitly labelled with its stream: `output` for merged capture. With `--split`, the excerpt is stderr (stdout if stderr is empty), and when stderr exists an additional `stdout_excerpt` can expose diagnostics hidden by a generic stderr failure. Excerpts are sized from the response budget: retained output that fits together with the rest of the reply is shown complete; otherwise split streams share the space by size, each tail starts at a line boundary (a rune boundary only for a line without a usable newline), and room for a preview or follow-up read is kept whether or not previews are enabled. Excerpts take priority over job labels. Serialization does not HTML-escape `<`, `>` or `&`. `--budget-bytes` and `--budget` name the same serialized-byte limit. Map responses are a single valid JSON object formatted across at most 20 physical lines, with at most one node on each node line and controls escaped. Other responses may be compact single-line JSON.
 
 Stable control exits: `0` successful operation or successful job; `1` observed child failure or confirmed cancellation; `2` control or inspection error; `3` yielded or deadline pending; `4` unknown outcome. A pending response must fail a shell `&&` chain. `child_exit` and termination signal are separate from the control exit. Explicit `run --block --exit-code child` returns the child status for compatibility; launch and control errors retain their control semantics. For namespace pages use this precedence: control error (including capture error and GAP) = 2, unknown = 4, observed failure or confirmed cancellation = 1, pending = 3, otherwise 0. A child signal counts as observed failure. In child-exit compatibility mode a numeric child code may collide with control codes; the JSON state and child fields disambiguate it.
 
 ## Terminal output previews
 
 Single-job `run`, `wait` and `watch` may add `preview` to a normal succeeded or
-failed terminal observation with clean, complete capture. `kind:empty` means both
-streams were empty. `kind:raw` contains both complete valid UTF-8 streams as
-`stdout` and/or `stderr`; an omitted stream is empty. Tiny JSON remains raw text.
+failed terminal observation with clean, complete capture. `kind:empty` means all
+captured output was empty. `kind:raw` contains the complete valid UTF-8 output as
+`output` for a merged job, or as `stdout` and/or `stderr` for a split job; an
+omitted stream is empty. Tiny JSON remains raw text.
 `kind:summary` carries `parser`, `text` and `sources` entries with a `stream` and
 zero-based half-open `bytes` range. It describes one scoped recognized tool
 result, not necessarily all output or global success. Parsers must conservatively
@@ -23,15 +24,15 @@ recognize known output; never represent raw and summary as duplicate evidence.
 Failed replies retain existing failure excerpts and may add a specific diagnostic
 only when it contributes new information.
 
-Recognition reads at most 64 KiB across both retained streams, using complete
+Recognition reads at most 64 KiB across the retained streams, using complete
 streams or bounded head/tail windows. It accepts at most four windows. Text
 recognition accepts 8,192 complete lines and 8 KiB per line. Partial window-edge lines are excluded; CRLF
 and ANSI SGR color are normalized while source offsets retain original bytes.
 Malformed controls, invalid UTF-8, overlapping windows and ambiguous matches
 decline recognition. Expired, lost or unavailable evidence cannot produce an
 automatic preview or read suggestion.
-Summary previews include `sampled:true` if recognition did not inspect both
-captured streams in full. Unread regions can contain other results. The field is
+Summary previews include `sampled:true` if recognition did not inspect all
+captured output in full. Unread regions can contain other results. The field is
 omitted after complete inspection, which still does not make the summary an
 exhaustive account. The disclosure shares the preview budget and is never
 dropped independently to make a sampled summary fit.
@@ -47,11 +48,13 @@ Wrangler upload, deployment and dry-run reports remain distinct.
 Oxlint agent-format counts require a complete stream consisting only of known
 diagnostic lines. Pytest counts retain deselected tests. A single Go package
 footer requires its adjacent matching `PASS` or `FAIL` line.
-Diagnostic selection scans all bounded lines before retaining at most eight
+In merged output, line recognizers skip lines that do not match, so interleaved
+stderr lines do not prevent a summary. Diagnostic selection scans all bounded lines before retaining at most eight
 candidates, with errors before warnings and encounter order within each severity.
 
 JSON recognition precedes line splitting and requires one complete document in
-one fully observed stream within the shared 64 KiB limit. Minified documents may
+one fully observed stream within the shared 64 KiB limit. A document broken by an
+interleaved line does not parse and falls back to raw output. Minified documents may
 exceed the text line limit. It rejects invalid UTF-8, duplicate keys, trailing
 documents, ambiguous schemas, more than 32 nesting levels or 16,384 value tokens.
 Supported shapes are Oxlint diagnostic objects (`oxlint-json`), nonempty Ruff
@@ -85,19 +88,19 @@ Optional additions never set `more`, displace mandatory events, or acknowledge
 unrepresented entries; budget and event pagination can omit them. Advanced watch
 cursors avoid repeating a preview, while a fresh terminal watch after run or wait
 can repeat one. The addition changes neither the watch cursor format nor the store
-schema, and retains protocol `v:1`.
+schema.
 
 ## Process lifecycle
 
-- `agentio run -- COMMAND ...` persists the job before launch and starts a detached per-job supervisor. By default, after launch acknowledgement it observes the job for up to five seconds and returns early when it observes completion. Treat client-to-supervisor and supervisor-to-child as separate launch boundaries. Transfer argv, cwd and only required environment over private local handoff; sanitize inherited descriptors so a yielded client closes its stdout. A persisted supervisor claim fences duplicate child launches. Launch acknowledgement has a bounded deadline independent of the observation window; timeout returns the allocated job and unknown state, never an automatic retry. `--yield 0s` returns after launch acknowledgement; `--block` waits until completion. Only an observed child exit establishes success or failure.
+- `agentio run -- COMMAND ...` persists the job before launch and starts a detached per-job supervisor. After launch acknowledgement it observes the job for up to `--max-wait` (default 30 seconds, overridable by `AGENTIO_MAX_WAIT`; `--yield` is a hidden alias) and returns early when it observes completion, so one call starts a job and returns its result. `--quiet-success` (and `check`) stores quiet success on the job: a clean success reply carries only `state`, `ref` and, when applicable, `reattached`; any failure, pending state, capture or control error keeps the full reply. A later `wait` or `status` of that job is quiet the same way without a flag; `wait --show` returns the full reply. A keyed reattachment renders by the caller's verb: `run` shows output, `check` is quiet. Treat client-to-supervisor and supervisor-to-child as separate launch boundaries. Transfer argv, cwd and only required environment over private local handoff; sanitize inherited descriptors so a yielded client closes its stdout. A persisted supervisor claim fences duplicate child launches. Launch acknowledgement has a bounded deadline independent of the observation window; timeout returns the job ref with `state:unknown` and `LAUNCH_ACK_TIMEOUT`, never an automatic retry. `--detach` returns after launch acknowledgement and is exclusive with a nonzero `--max-wait`; `--block` waits until completion. Only an observed child exit establishes success or failure.
 - `agentio wait JOB` blocks for terminal state or an actionable control/capture failure. `--timeout` and `--max-wait` are aliases on both wait and watch. `--timeout 0s` checks once; an explicit deadline limits observation, never cancels the child. `status [JOB]` forces a check-once wait and rejects a nonzero timeout. Wait has no default time limit or built-in 600-second ceiling; watch defaults to 20s and accepts up to 24h. Host adapters select a deadline supported by their invocation boundary and repeat observations with the same ref as needed; the CLI cannot extend that boundary.
 - `agentio cancel JOB` requests TERM for the owned process group, waits five seconds, then requests KILL if needed. Report request and confirmation separately. The supervisor persists and owns escalation so a cancelling client can die without aborting KILL. Fence cancellation before child launch against a later launch. Bound the post-KILL confirmation and pipe-drain waits; return unknown if ownership or termination cannot be confirmed. A natural exit racing cancellation reports the observed exit, not invented cancellation. Escaped descendants are outside the containment guarantee. Refuse destructive signaling if supervisor identity/ownership cannot be proved, including after PID reuse.
-- Interrupting a waiter or keyed reattachment ends observation with exit 3. Interrupting the original `run --block` requests cancellation. A lost client does not imply a lost job. Bound drain time after child exit, since descendants may retain pipe descriptors. Report capture failure separately from child outcome.
+- Interrupting a waiter, a keyed reattachment or a bounded `run` after launch acknowledgement ends observation with exit 3 and `state:interrupted`; the job keeps running. A `run` interrupted before acknowledgement returns `state:unknown`, `LAUNCH_UNCONFIRMED`, exit 4 and the ref. Interrupting the original `run --block` requests cancellation. A lost client does not imply a lost job. Bound drain time after child exit, since descendants may retain pipe descriptors. Report capture failure separately from child outcome.
 - Persist allocation, launch and acknowledgement states. OS launch and the database transaction cannot be atomic: a crash across that boundary can leave an unknown launch outcome. Return the existing job reference where possible, preserve uncertainty, and never automatically rerun. An unkeyed launch requests a new execution.
 
 ## Durable state and namespaces
 
-Use local SQLite for job metadata and a namespace event sequence, with terminal state and event committed in one short transaction. Store logs separately and publish only byte ranges that exist. No permanent global daemon or database server. An explicit recovery pass by a CLI invocation detects orphaned supervisors using process identity, marks unprovable outcomes unknown, and performs bounded cleanup; it must never infer success or signal an unverified PID. Coordinate migrations with active supervisor leases. Bound lock waits and WAL/checkpoint growth; do not hold transactions while waiting, draining or parsing. Block incompatible migrations while supervisors are active. Distinguish ordinary client-crash persistence from power-loss durability, and recover unknown ownership honestly after reboot or supervisor loss.
+Use local SQLite for job metadata and a namespace event sequence, with terminal state and event committed in one short transaction. Store logs separately and publish only byte ranges that exist. No permanent global daemon or database server. An explicit recovery pass by a CLI invocation detects orphaned supervisors using process identity, marks unprovable outcomes unknown, and performs bounded cleanup; it must never infer success or signal an unverified PID. Bound lock waits and WAL/checkpoint growth; do not hold transactions while waiting, draining or parsing. Distinguish ordinary client-crash persistence from power-loss durability, and recover unknown ownership honestly after reboot or supervisor loss.
 
 Namespace comes from `--ns` or `AGENTIO_NS`; flag wins. Adapters should include run and agent identity. A namespace is an organizational label, not a security boundary. Each opaque cursor encodes a generation and sequence scoped to its namespace and observation filter. Sequence numbers are transactionally allocated and never reused after pruning. Every consumer keeps its own cursor; reads do not consume another consumer's events. Run and single-job receipts do not advance namespace cursors.
 
@@ -107,7 +110,7 @@ Journal terminal and ownership transitions, child stage reports, and actionable 
 
 ## Logs and retention
 
-Keep stdout and stderr separately, with absolute byte offsets. In the process release, `agentio read job:JOB/stdout --bytes START:END` and `agentio read job:JOB/stderr --tail BYTES` select retained ranges; report coverage, lost ranges and expiry. Do not promise causal ordering across streams. Continue draining pipes when retention is exhausted; rotate or discard explicitly and report lost ranges. Storage or capture failures appear in status and wake observers, never silently kill a job. Active-job quotas and metadata reserve prevent unbounded growth. The log policy retains at most 64 MiB per job: a shared 56 MiB prefix pool (stdout at most 52 MiB), plus four rotating 1 MiB tail segments per stream. Rotation retains roughly 3–4 MiB of recent output per stream once filled. The total store quota defaults to 16 GiB with 256 MiB metadata; unpinned terminal job artifacts expire after their recorded retention, seven days by default. Unpinned completed jobs and ordinary file captures can be reclaimed sooner under storage pressure. File captures otherwise expire after seven days unless retained by a registered job report. Unknown jobs without a completion timestamp are not expired. `coverage` reports the contiguous retained prefix; `coverage_ranges` reports all retained intervals; `lost` reports missing intervals. Reads retain original byte offsets, and failure excerpts prefer recent retained stderr, with bounded stdout context where available. Retention expiry and lost ranges must be visible.
+`run` and `check` merge capture by default: stdout and stderr share one pipe, as with a shell `2>&1`, and are stored in kernel write order as one `output` stream. `--split` captures stdout and stderr separately. The launch-key fingerprint includes the capture mode. Streams keep absolute byte offsets. `agentio read REF/output --bytes START:END` (or `REF/stdout`, `REF/stderr` for a split job) and `--tail BYTES` select retained ranges; report coverage, lost ranges and expiry. Reading a stream the job did not capture returns `STREAM_NOT_CAPTURED` naming the available stream. Do not promise causal ordering across split streams. Continue draining pipes when retention is exhausted; rotate or discard explicitly and report lost ranges. Storage or capture failures appear in status and wake observers, never silently kill a job. Active-job quotas and metadata reserve prevent unbounded growth. The log policy retains at most 64 MiB per job: a 56 MiB prefix pool, plus rotating 1 MiB tail segments. Merged output uses the whole pool and eight tail segments, retaining roughly 7–8 MiB of recent output once filled. Split capture limits stdout to 52 MiB of the pool and keeps four tail segments per stream, roughly 3–4 MiB each. The total store quota defaults to 16 GiB with 256 MiB metadata; unpinned terminal job artifacts expire after their recorded retention, seven days by default. Unpinned completed jobs and ordinary file captures can be reclaimed sooner under storage pressure. File captures otherwise expire after seven days unless retained by a registered job report. Unknown jobs without a completion timestamp are not expired. `coverage` reports the contiguous retained prefix; `coverage_ranges` reports all retained intervals; `lost` reports missing intervals. Reads retain original byte offsets, and split failure excerpts prefer recent retained stderr, with bounded stdout context where available. Retention expiry and lost ranges must be visible.
 
 Default state to `~/Library/Application Support/agentio/state` on macOS. On Linux use `$XDG_STATE_HOME/agentio/state` when `XDG_STATE_HOME` is absolute and `~/.local/state/agentio/state` otherwise. `--state-dir` overrides `AGENTIO_STATE_DIR`, which overrides the default. Existing stores stay at their original paths. Create missing state directories automatically. Accept existing writable directories and preserve unrelated files. Rebuild a missing quota initialization marker only after validating the existing ledger. Preserve the ledger and refuse to initialize a replacement over existing store evidence. Do not persist the inherited environment wholesale or echo full commands by default. `agentio jobs --ns NAME` is the nonblocking discovery operation; it must list allocated, launching, running and unknown jobs after a lost launch receipt, with bounded pagination; it must not wait for terminal events. Do not persist sensitive data merely for observability.
 
@@ -157,9 +160,9 @@ once. Timeouts never cancel the child. Keep observation windows below the host's
 invocation deadline with startup/serialization margin. Native agent wait and
 host model re-entry remain outside the CLI.
 
-`watch JOB --logs` adds unseen retained stdout/stderr ranges and wakes on output;
-the cursor retains that choice. Streams take turns when a response cannot fit
-both. Gaps remain explicit; no cross-stream order is claimed. Default watch wakes
+`watch JOB --logs` adds unseen retained log ranges (`output`, or `stdout` and
+`stderr` for a split job) and wakes on output; the cursor retains that choice.
+Split streams take turns when a response cannot fit both. Gaps remain explicit; no cross-stream order is claimed. Default watch wakes
 on outcome, uncertainty, errors and stages, not raw log volume. Unchanged replies
 omit old stage details and failure excerpts. `job.state`, `capture.state`,
 `observation` and `more` describe different facts. Artifact integrity is reported
@@ -179,8 +182,10 @@ single-job watch observes current state, not every historical stage;
 `describe JOB --reports` pages retained stage summaries. Summary pages observe
 live state with a fixed initial row boundary, not an immutable event snapshot.
 
-New replies retain legacy job IDs and add `aio:STORE:REFERENCE` handles for jobs,
-logs, captures and watched namespaces. A stable store identity is registered in
+Replies use `aio:STORE:REFERENCE` handles for jobs, logs, captures and watched
+namespaces. A job ref is `aio:` + an 8-character store ID + `:j` + a 12-character
+job ID in lowercase RFC 4648 base32 (`a-z2-7`), for example
+`aio:k3fqx2ma:j7q2mzxkra4cd`. Refs in the earlier 32-hex format return `INVALID_REF`. A stable store identity is registered in
 the user's configuration directory under `agentio/stores`, overridable with
 `AGENTIO_REGISTRY_DIR`. Qualified handles ignore ambient default-store changes;
 an explicit `--state-dir` must match. Missing or mismatched stores fail without
@@ -200,9 +205,9 @@ snapshot listings include them without changing snapshot outcomes or pagination;
 event-only pages need not repeat them. Outcome, cursor and failure evidence take
 priority over labels. Recover omitted labels with `describe JOB`. The command
 fingerprint identifies argv and cwd; it does not identify source contents or
-certify result freshness. Launch receipts
-distinguish `not_started`, `acknowledged` and `unknown`; only a known pre-launch
-failure permits reasoning that no child started.
+certify result freshness. A refused launch (`state:error`) reports `launch` as
+`not_started` or `unknown`; only a known pre-launch failure permits reasoning that
+no child started.
 
 `jobs` defaults to active and unknown jobs. `jobs --recent` includes retained
 terminal jobs and snapshots up to 128 matching records in descending creation
@@ -215,15 +220,14 @@ the original selection.
 
 `run --key KEY` accepts 1 to 128 UTF-8 bytes and requires closed stdin. In
 each store and namespace, a key binds one retained job. The store records the
-key digest and a separate fingerprint of argv and cwd. The key reservation, job
+key digest and a separate fingerprint of argv, cwd and capture mode. The key reservation, job
 and allocation event commit together before launch. Allocation pressure cleanup
 checks for an existing claim before reclaiming selected candidates. A matching
 reattachment observes the existing job, including an uncertain launch, and adds
 `reattached:true` when the response budget has room. A mismatched fingerprint
-returns `LAUNCH_KEY_CONFLICT` before a new process is started. Use a fresh key to test
-changed source or environment. Retention removal releases the key without
-retargeting the old job ID. Stores without keyed launches keep using their
-existing schema and allocation path.
+returns `LAUNCH_KEY_CONFLICT` before a new process is started, including `--split`
+after a merged launch with the same key. Use a fresh key to test changed source or
+environment. Retention removal releases the key without retargeting the old job ID.
 
 ## Direct reads and continuation
 
@@ -309,10 +313,11 @@ does not reserve a batch against writers.
 each job keeps its allocation-time policy. Storage budgets can grow in place with
 `--quota-bytes` and `--metadata-bytes`; configure retention in a separate call.
 
-Schema 2 adds receipt, retention, pin, stage and event-payload fields. Upgrade
-schema 1 transactionally only without active supervisor reservations, preserving
-IDs and journal generation. Stop old-binary launches and finish active old jobs with the old binary first.
-Old binaries reject upgraded stores.
+The store uses schema 3. A store written by an earlier build (a 32-hex `.store-id`
+or `.agentio-store-<32hex>` generation directories) is never upgraded: agentio
+deletes its database, logs, captures, quota files and identity, then starts fresh.
+Unrelated files in the state directory are untouched. Its jobs and refs are gone.
+Any other unexpected schema version is an error.
 
 ## Child stages and artifacts
 
@@ -359,7 +364,7 @@ Test the JSON schema, exits and complete byte/line budgets including escaping an
 
 Test giant single lines and JSON scalars, deep JSON, duplicate keys, CRLF, fenced headings, malformed JSONL, invalid UTF-8, mutated sources, capture expiry, and each independent resource budget. Run lifecycle tests on macOS and Linux. Benchmark actual serialized returns, model re-entry, recovery calls, CPU/RSS and retained disk against the existing wrapper. The host must separately measure actual re-entry; a CLI cannot create a native agent turn on its own.
 
-Also test metadata pressure with free data quota, pin/active-job protection, interrupted report cleanup, idle-only schema migration, moved/missing/duplicate store identities, escaped and invalid-byte direct tails, immutable read continuation, nested failed stages, stage-event pressure, report capture failure with child exit 0, and independent watch consumers.
+Also test metadata pressure with free data quota, pin/active-job protection, interrupted report cleanup, earlier-store reset, merged and split capture, moved/missing/duplicate store identities, escaped and invalid-byte direct tails, immutable read continuation, nested failed stages, stage-event pressure, report capture failure with child exit 0, and independent watch consumers.
 
 Usability acceptance covers both timeout flag names, nonblocking status, list/ls
 pagination, labels with JSON escaping at minimum budgets, preserved failure
