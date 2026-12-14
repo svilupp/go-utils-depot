@@ -10,6 +10,8 @@ description: >-
 
 # Using the Sentry Explorer CLI (`srx`)
 
+`srx self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or API key.
+
 `srx` (binary `sentryexplorer`) triages Sentry issues/errors/releases across
 a curated set of projects: **valid JSON on stdout, human status on stderr**.
 `srx --help` lists the configured projects; `srx schema` dumps the full
