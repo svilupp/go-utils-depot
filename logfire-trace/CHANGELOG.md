@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Keep it brief!
 
+## [0.19.0] - 2026-12-10
+
+- `get` now recognizes AI spans by their attributes as well as their names. OpenTelemetry GenAI spans (`chat <model>`, `invoke_agent <name>`, `execute_tool <tool>`), PydanticAI runs, Pi/Langfuse observations (`pi.durable.*`), OpenInference spans and `model.*` transcript logs are kept.
+- A trace with no AI spans, such as a plain HTTP request, is now kept whole with a stderr note instead of being saved as `[]`.
+- New `self update` command installs the latest logfire-trace release from `svilupp/go-utils-depot` over the running binary, using `eget`. The new binary is checked with `--version` before and after the swap; on any failure the current binary is kept or restored, and the error says whether it changed. Prints a JSON result (`status`: `updated`, `up_to_date`, or `newer_than_release`), or a summary with `--human`. Needs no config or credentials.
+
 ## [0.18.1] - 2026-11-28
 
 - Start linked Firestore transcripts from the newest matching segment. Report ambiguous matches, cycles, and chains that exceed the limit.

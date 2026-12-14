@@ -29,6 +29,7 @@ logfire-trace replay <source> --inspect
 - `replay`: rebuild a recorded provider request safely
 - `check`: validate config and API access
 - `init`: set up config and optional aliasing
+- `self update`: install the latest release using `eget`; works without configuration or credentials
 
 ## Query routes
 
@@ -73,6 +74,8 @@ starts the chain at the newest matching segment and reports ambiguous or
 invalid chains. Linked traces are saved beside the chat capture. If the
 linked lookup exceeds 10,000 spans, the chat capture remains available.
 Narrow `--since` or fetch an individual trace ID.
+
+By default, `get` recognizes AI spans using both the span name and its attributes. This includes OpenTelemetry GenAI, PydanticAI, Pi, Langfuse, and OpenInference spans. If no spans match, it retains the whole trace and prints a note to stderr. Use `--all` to include surrounding HTTP and runtime spans in AI traces.
 
 ## Replay Workflow
 

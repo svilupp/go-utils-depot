@@ -11,6 +11,8 @@ eget svilupp/go-utils-depot --tag 'logfire-trace/' --to ~/.local/bin
 alias lft='logfire-trace'
 ```
 
+Run `logfire-trace self update` to install the latest release. It requires `eget` on `PATH`. Add `--human` for a terminal summary.
+
 ## Quick Start
 
 ```bash
@@ -33,6 +35,8 @@ logfire-trace replay logs/investigation/trace_<id>.json
 ```
 
 To opt in to the v2 query API, see [Query API route](#query-api-route).
+
+By default, `get` recognizes AI spans using both the span name and its attributes. This includes OpenTelemetry GenAI, PydanticAI, Pi, Langfuse, and OpenInference spans. If no spans match, it retains the whole trace and prints a note to stderr. Use `--all` to include surrounding HTTP and runtime spans in AI traces.
 
 ## Replay
 

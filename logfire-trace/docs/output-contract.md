@@ -8,7 +8,8 @@ controls width-sensitive views and never changes the JSON or saved artifact.
 ## Fetch and query
 
 - `get TRACE_ID` emits the selected span array. `--all` controls whether the
-  saved and emitted trace includes non-AI spans.
+  saved and emitted trace includes non-AI spans. If none match the AI
+  filter, `get` keeps the whole trace and prints a note to stderr.
 - `get --chat`, `get --user`, and `get -c` emit the existing resolved chat
   object.
 - `query SQL` emits an array of row objects. `query --human` renders a stable,
