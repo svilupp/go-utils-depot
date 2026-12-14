@@ -13,6 +13,8 @@ ghwt doctor
 
 Put the install directory on `PATH`.
 
+Run `ghwt self update` to install the latest release over the running binary. It requires `eget` on `PATH`. Add `--json` for a machine-readable result.
+
 ## Create and inspect
 
 Check `ghwt repo ls --json` for a registered clone. Register one with
@@ -34,6 +36,8 @@ The default `env` profile can copy local environment files. Use `--no-copy`
 when they are unnecessary. `--copy none` still applies `[copy].always`.
 Use `--copy-scope PATH` to limit a requested copy. If copying fails after
 checkout, inspect the retained worktree before retrying.
+
+Copy discovery skips nested clones, worktrees, and submodules inside the source. Name a nested checkout in `--copy-scope` or a copy pattern to include it deliberately.
 
 ## Remove
 

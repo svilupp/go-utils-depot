@@ -5,6 +5,18 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-10
+
+### Added
+
+- New `self update` command installs the latest ghwt release from `svilupp/go-utils-depot` over the running binary, using `eget`. The new binary is checked with `--version` before and after the swap; on any failure the current binary is kept or restored, and the error says whether it changed. Prints a one-line summary, or with `--json` a result object (`status`: `updated`, `up_to_date`, or `newer_than_release`); failures exit 1.
+
+## [0.4.1] - 2026-12-09
+
+### Fixed
+
+- Copy discovery skips nested checkouts inside the source: linked worktrees (plain `git worktree add`, Claude Code `.claude/worktrees/agent-*`, Codex), nested clones, and submodules. It previously searched them, so large agent worktrees could exhaust the 500 ms discovery budget and leave `copy_status=incomplete`. Their `.env` files could also be copied into the new worktree. A warning reports skipped checkouts. To search one, name it in `--copy-scope` or a copy pattern. A source that is itself a linked worktree is still searched.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

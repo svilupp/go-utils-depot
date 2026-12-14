@@ -15,6 +15,8 @@ Put the install directory on `PATH`. The Windows archive contains `ghwt.exe`.
 Git is required. Authenticate the GitHub CLI to check whether pull requests
 have merged.
 
+Run `ghwt self update` to install the latest release over the running binary. It requires `eget` on `PATH`. Add `--json` for a machine-readable result.
+
 ## Create a worktree
 
 Run these commands from a clone with an `origin/main` branch.
@@ -33,6 +35,7 @@ a different base or remote.
 
 - `ghwt new` defaults to the `env` copy profile. Use `--no-copy` to skip all
   local copies, including the configured `[copy].always` patterns.
+- Copy discovery skips nested clones, worktrees, and submodules inside the source. Name a nested checkout in `--copy-scope` or a copy pattern to include it deliberately.
 - Eligible new branches and pull requests use copy-on-write for tracked
   files on macOS APFS. The template stays on the worktree volume. Use
   `--no-cow` for a regular Git checkout.
