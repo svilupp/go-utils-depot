@@ -12,6 +12,8 @@ eget svilupp/go-utils-depot --tag 'lightdashctl/' --to ~/.local/bin
 alias ldc='lightdashctl'
 ```
 
+`lightdashctl self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or credentials.
+
 ## Quick start
 
 ```bash

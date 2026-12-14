@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 - 2026-12-10
+
+- New `self update` command installs the latest lightdashctl release from
+  `svilupp/go-utils-depot` over the running binary, using `eget`. The new
+  binary is checked with `--version` before and after the swap; on any
+  failure the current binary is kept or restored, and the error says whether
+  it changed. Prints a JSON result (`status`: `updated`, `up_to_date`, or
+  `newer_than_release`). It needs no config file or auth.
+
 ## 0.3.0 - 2026-10-23
 
 - Improve publication recovery and UUID pulls. `pull --into` accepts the remote baseline without changing local files.

@@ -5,6 +5,8 @@ description: Use lightdashctl (ldc) to discover and query Lightdash content and 
 
 # Use Lightdash with ldc
 
+`ldc self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or credentials.
+
 Use `lightdashctl` in scripts and agent commands. `ldc` is an optional shell
 alias.
 
