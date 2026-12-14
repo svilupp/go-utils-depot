@@ -5,6 +5,8 @@ description: Interact with Linear via the `linear` Go CLI — fetch/create/updat
 
 # Linear CLI
 
+`linear self update` requires `eget` on `PATH` and returns JSON. The command runs without a profile or API key.
+
 Single-binary Go CLI (`linear`) for the Linear API. Profile-driven, multi-workspace, with a workspace guard that refuses cross-workspace mutations and a `--error-json` envelope on stderr for agent consumption.
 
 ## When to Use

@@ -6,6 +6,18 @@ The format is based on Keep a Changelog, adapted for this repository.
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-10
+
+### Added
+
+- New `self update` command installs the latest linear release from
+  `svilupp/go-utils-depot` over the running binary, using `eget`. The new
+  binary is checked with `--version` before and after the swap; on any
+  failure the current binary is kept or restored, and the error (exit 1,
+  with a hint; `--error-json` carries `details.changed` and `details.hint`)
+  says whether it changed. Needs no profile or API key. Prints a JSON result
+  (`status`: `updated`, `up_to_date`, or `newer_than_release`).
+
 ## [0.16.0] - 2026-09-15
 
 ### Added

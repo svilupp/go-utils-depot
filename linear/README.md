@@ -9,8 +9,10 @@ A simple CLI for working with Linear tickets and comments — built for humans a
 ## Install
 
 ```bash
-eget svilupp/go-utils-depot --tag 'linear/v0.16.0' --to ~/.local/bin
+eget svilupp/go-utils-depot --tag 'linear/' --to ~/.local/bin
 ```
+
+`linear self update` requires `eget` on `PATH` and returns JSON. The command runs without a profile or API key.
 
 ## Quick start
 
