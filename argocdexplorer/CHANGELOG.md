@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 - 2026-12-10
+
+- New `self update` command installs the latest argocdexplorer release from
+  `svilupp/go-utils-depot` over the running binary, using `eget`. The new
+  binary is checked with `--version` before and after the swap; on any
+  failure the current binary is kept or restored, and the error says whether
+  it changed. Prints a JSON result (`status`: `updated`, `up_to_date`, or
+  `newer_than_release`). Needs no config or API key.
+
 ## 0.1.0 - Initial release
 
 - Read-only ArgoCD explorer CLI (`argocdexplorer`, alias `acx`).

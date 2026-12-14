@@ -10,6 +10,8 @@ description: >-
 
 # Using the ArgoCD Explorer CLI (`acx`)
 
+`acx self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or API key.
+
 `acx` (binary `argocdexplorer`) is a **read-only** ArgoCD debugging tool:
 **valid JSON on stdout, human status on stderr**. It cannot sync, delete,
 rollback, or otherwise mutate cluster state — every request it issues is an

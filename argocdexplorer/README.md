@@ -13,6 +13,8 @@ eget svilupp/go-utils-depot --tag 'argocdexplorer/' --to ~/.local/bin
 alias acx='argocdexplorer'
 ```
 
+`argocdexplorer self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or API key.
+
 ## Auth
 
 An ArgoCD **API key is the one and only auth method** — generate one in
