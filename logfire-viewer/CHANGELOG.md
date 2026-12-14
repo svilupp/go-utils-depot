@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Keep it brief!
 
+## [0.5.2] - 2026-12-10
+
+### Added
+
+- `self update` installs the latest release from `svilupp/go-utils-depot` over
+  the running binary with `eget`. The new binary is checked with `--version`
+  before and after the swap; on any failure the current binary is kept or
+  restored, and the error says whether it changed. `--json` prints the result.
+  After an update, restart a running `serve` to use the new binary.
+
 ## [0.5.1] - 2026-09-27
 
 ### Fixed

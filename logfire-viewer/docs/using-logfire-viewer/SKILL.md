@@ -5,6 +5,8 @@ description: Visual companion to `logfire-trace` (lft). Use the logfire-viewer C
 
 # Using logfire-viewer
 
+`lfv self update` requires `eget` on `PATH`. Add `--json` for JSON output. Restart a running `serve` after updating.
+
 `logfire-viewer` (alias `lfv`) is the visual pair to `logfire-trace`
 (`lft`). Where `lft` fetches and replays traces from the command line,
 `lfv` loads them from disk, fuses related records by ConvKey, and

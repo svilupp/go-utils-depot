@@ -25,6 +25,8 @@ eget svilupp/go-utils-depot --tag 'logfire-viewer/' --to ~/.local/bin
 logfire-viewer init
 ```
 
+`logfire-viewer self update` requires `eget` on `PATH`. Add `--json` for JSON output. Restart a running `serve` after updating.
+
 ## Quick start
 
 ```bash
