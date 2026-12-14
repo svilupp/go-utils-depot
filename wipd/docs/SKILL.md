@@ -5,6 +5,8 @@ description: Per-folder task tracker for AI agents with inter-agent messaging. U
 
 # Using wipd
 
+`wipd self update` requires `eget` on `PATH` and prints a one-line result. Run it from any directory.
+
 wipd prevents task collisions between multiple AI agents working in the same directory. Atomic task claiming, messaging, and status — backed by a single JSONL file with file-level locking.
 
 ## First Move

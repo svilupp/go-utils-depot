@@ -17,6 +17,8 @@ You have multiple AI agents (or agent + human) working in the same codebase. wip
 eget svilupp/go-utils-depot --tag 'wipd/' --to ~/.local/bin
 ```
 
+`wipd self update` requires `eget` on `PATH` and prints a one-line result. Run it from any directory.
+
 ## Quick start
 
 ```bash
