@@ -5,6 +5,8 @@ description: Use the `slack` Go CLI to read, poll, and post Slack messages, and 
 
 # using-slack-cli
 
+`slack self update` requires `eget` on `PATH` and returns JSON. The command runs without a profile or token.
+
 A hand-rolled Slack Web API CLI, built for agent use: cheap local caching,
 opt-in channel polling, and a persistent cross-process rate limiter so
 repeated invocations never step on each other's 429s.

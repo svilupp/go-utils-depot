@@ -14,6 +14,8 @@ The HTTP client is hand-rolled (no `slack-go` dependency) — see
 eget svilupp/go-utils-depot --tag 'slack/' --to ~/.local/bin
 ```
 
+`slack self update` requires `eget` on `PATH` and returns JSON. The command runs without a profile or token.
+
 ## Quick start
 
 ```bash

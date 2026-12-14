@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, adapted for this repository.
 
+## [0.4.1] - 2026-12-10
+
+### Added
+
+- New `self update` command installs the latest slack release from
+  `svilupp/go-utils-depot` over the running binary, using `eget`. The new
+  binary is checked with `--version` before and after the swap; on any
+  failure the current binary is kept or restored, and the error (exit 1,
+  with a hint; `--error-json` carries `details.changed` and `details.hint`)
+  says whether it changed. Needs no token, profile or rate limiter. Prints a
+  JSON result (`status`: `updated`, `up_to_date`, or `newer_than_release`).
+
 ## [0.4.0] - 2026-10-23
 
 ### Added
