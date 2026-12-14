@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 - 2026-12-10
+
+- Add `agent-playbooks self update` to install the latest release with `eget`. The command needs no config or `admin init` and writes no invocation receipt. It checks the new binary before and after swapping it in, restores the current binary if verification fails, and reports the result as JSON.
+
 ## 0.9.0 - 2026-11-28
 
 ### Added

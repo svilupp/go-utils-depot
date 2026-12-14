@@ -57,6 +57,7 @@ See [subagent details](references/subagents.md) when choosing or configuring rol
 
 ## When needed
 
+- Update the CLI itself: `agent-playbooks self update` (needs `eget`; no init required).
 - Missing skills or initial setup: [configuration and discovery](references/setup.md).
 - Rate consumed guidance with `feedback --invocation ID --rating useful`;
   see [feedback details](references/feedback.md) for other ratings and history.

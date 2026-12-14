@@ -12,6 +12,8 @@ agent-playbooks admin doctor --human
 
 ## Use
 
+Run `agent-playbooks self update` to update an installed binary. It requires `eget` on `PATH`.
+
 ```sh
 agent-playbooks search "review a Go change"
 agent-playbooks read NAME
