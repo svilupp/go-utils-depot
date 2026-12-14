@@ -13,6 +13,8 @@ eget svilupp/go-utils-depot --tag 'firestoreexplorer/' --to ~/.local/bin
 alias fsx='firestoreexplorer'
 ```
 
+`firestoreexplorer self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file.
+
 ## Quick start
 
 ```bash

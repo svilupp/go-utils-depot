@@ -5,6 +5,8 @@ description: Use firestoreexplorer (fsx) for bounded, policy-filtered Firestore 
 
 # Answer Firestore questions with fsx
 
+`fsx self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file.
+
 Use `firestoreexplorer` in scripts and agent commands. `fsx` is an optional
 shell alias.
 
