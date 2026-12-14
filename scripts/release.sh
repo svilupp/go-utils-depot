@@ -154,7 +154,7 @@ for PLATFORM in "${PLATFORMS[@]}"; do
     mkdir -p "$PACKAGE_DIR"
     mv "${DIST}/${TOOL}${EXT}" "$PACKAGE_DIR/"
     python3 "${SCRIPT_DIR}/package-revlet.py" "$SOURCE_DIR" "$DEPOT_ROOT" "$PACKAGE_DIR"
-    PACKAGE_FILES+=(README.md CHANGELOG.md revlet.example.toml LICENSE TAILWIND-LICENSE MERMAID-LICENSE docs browser pi scripts)
+    PACKAGE_FILES+=(README.md CHANGELOG.md revlet.example.toml LICENSE TAILWIND-LICENSE MERMAID-LICENSE GO-INTERNAL-LICENSE JSDIFF-LICENSE docs browser pi scripts)
   fi
   if [ "$GOOS" = "windows" ]; then
     # -X omits extra fields, including local Unix ownership metadata.

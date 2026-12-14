@@ -5,7 +5,7 @@ browser. Annotate and rate document batches without an AI provider, edit drafts
 directly, or discuss selected artifacts with an AI reviewer through Cloop. The shared inbox keeps pending
 reviews available after the calling command exits.
 
-Release `revlet/v0.6.2`.
+Release `revlet/v0.6.4`.
 
 ## Install
 
@@ -27,6 +27,8 @@ The binary-only eget installation does not install these companion files.
 Archives include the pinned BrowserPilot helper, dependency hashes, licenses,
 configuration example, usage skill, and optional Pi session extension. Live review
 requires Node 22+; annotation and file review do not require Node.
+
+To get the Live click fix, update using the complete archive so `browser/` and the executable come from the same release. Binary-only users can run `revlet self update` with `eget` on `PATH`. After either upgrade, run `revlet daemon restart`, or `revlet daemon restart --tailscale` to restore tailnet access.
 
 ## Quick start
 
@@ -55,8 +57,9 @@ repository together.
 
 Select **Open** to continue a review or **View handoff** to read a finished
 result. **Preview** opens the current Markdown or HTML file at its recorded
-path in a read-only view. For requests with the same title, compare their
-review IDs and any export names shown.
+path in a read-only view. HTML previews run the document’s JavaScript in
+an isolated frame. For requests with the same title, compare their review
+IDs and any export names shown.
 
 Finish and Dismiss keep the current inbox view. **Dismiss** closes one request;
 **Dismiss all** closes the waiting requests shown after confirmation. Waiting

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.4 - 2026-12-13
+
+To get the Live click fix, update using the complete archive so `browser/` and the executable come from the same release. Binary-only users can run `revlet self update` with `eget` on `PATH`. After either upgrade, run `revlet daemon restart`, or `revlet daemon restart --tailscale` to restore tailnet access.
+
+- Run JavaScript in trusted HTML previews across File Edit, annotation, Inbox Preview, and website reviews. Local files can load scripts, modules, stylesheets, and images from their folder and subfolders. Website previews resolve assets against the final URL after redirects.
+- Keep keyboard focus on interactive controls and reconnect annotations when a preview reloads. Scripts can trigger clicks without changing the reviewer's selection or starting dictation.
+- Restore ordinary mouse clicks in Live mode when attaching to a tab, choosing **Browse normally**, or pressing Escape.
+- Keep **Load more** working when two requests for the same document finish together.
+
+## 0.6.3 - 2026-12-10
+
+- Add `revlet self update`. It installs the latest release from `svilupp/go-utils-depot` over the running binary with `eget`, checking the new binary with `--version` before and after the swap. On any failure the current binary is kept or restored, and the error says whether it changed. Only the binary is replaced; the `browser/` companion files are not. After an update, run `revlet daemon restart` so the shared inbox daemon uses the new binary. `--json` adds a `restart_hint` field.
+
 ## 0.6.2 - 2026-12-07
 
 - Add `revlet daemon restart` to start or restart the inbox without a review ID. Pass `--tailscale` to restore HTTPS access through existing review and inbox links.

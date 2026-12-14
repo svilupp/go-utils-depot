@@ -7,11 +7,9 @@ revlet website http://localhost:3000
 revlet website https://example.com --driver claude --standalone
 ```
 
-Revlet makes an anonymous GET, follows at most four redirects, and accepts UTF-8 HTML up to 15 MiB. It saves a durable snapshot with its final URL. Relative image URLs resolve against that URL. Comments carry element anchors and source context. **Finish review** saves the findings and keeps the snapshot read-only. **Open** in the inbox or `revlet resume <id>` restores the saved snapshot without refetching the page.
+Revlet makes an anonymous GET, follows at most four redirects, and accepts UTF-8 HTML up to 15 MiB. It saves the server HTML and its final URL. The browser renders the saved HTML in an opaque-origin sandbox. It runs document scripts and event handlers and loads assets such as stylesheets and images. Relative asset URLs and module imports resolve against the final source URL. Scripts can fetch public HTTP(S) data subject to browser CORS.
 
-This captures server HTML, not the rendered application. JavaScript hydration, authentication cookies, live updates and external CSS are not reproduced. Inline styles and native HTML interactions work. For an authenticated or heavily client-rendered page, use live mode below, or export rendered HTML with inline styles and review the saved file. Avoid including private input values in exports.
-
-The snapshot preview uses an opaque-origin sandbox, with scripts allowed only for Revlet's protected bridge. It does not embed the running site or inherit its authentication.
+Comments carry element anchors and source context. **Finish review** saves the findings and keeps the snapshot read-only. **Open** in the inbox or `revlet resume <id>` reuses the saved HTML. The browser can request assets again when it renders the preview.
 
 ## Live existing Chromium tab
 
@@ -25,7 +23,7 @@ revlet live --endpoint ws://127.0.0.1:9222/devtools/browser/<id>
 
 Supply exactly one of `--session` or `--endpoint`. The endpoint must be the local **browser** websocket, not a page websocket. Omit `--target` to let the user choose the exact tab in Revlet's local UI; titles and URLs are labels, not target identity.
 
-Attachment does not activate, reload or resize the borrowed tab. The website still runs its own JavaScript: this is not the snapshot sandbox. The reviewer cannot automate site actions or edit the site, but the user can interact normally in Browse normally mode.
+Use Live to review a tab with an existing signed-in session or unsaved application state. Attachment leaves the borrowed tab's activation, document and viewport as they are. The user can interact with the site in **Browse normally**. The reviewer works from captured evidence.
 
 ### Capture and discuss
 

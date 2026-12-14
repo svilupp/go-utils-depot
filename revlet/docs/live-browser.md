@@ -4,6 +4,9 @@ Live mode requires Node 22+ and the complete Revlet archive, with `browser/`
 beside the executable. The archive includes pinned BrowserPilot 0.7.0, its runtime
 dependencies, licenses, and a SHA-256 manifest. No runtime package install is needed.
 
+Use the complete archive for upgrades so the binary and helper stay in
+sync. Restart the daemon with `revlet daemon restart` after upgrading.
+
 ```sh
 revlet check --live
 revlet live --session review-browser --target <exact-target-id>

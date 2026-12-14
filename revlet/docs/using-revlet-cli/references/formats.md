@@ -42,6 +42,25 @@ Copy the optional [brief](../assets/brief.html). Prefer semantic headings, short
 </section>
 ```
 
-Revlet isolates previews in an opaque-origin sandbox. Author scripts, event handlers, embedded frames, external stylesheets and form submission are disabled. Inline styles, SVG, MathML, text inputs and native details can be reviewed. In File Edit mode, Cmd/Ctrl+click an element in the preview or choose **Edit source** to edit the whole HTML file. Save to refresh the isolated preview.
+Inline styles, SVG, MathML, text inputs and native details can be reviewed. In File Edit mode, Cmd/Ctrl+click an element in the preview or choose **Edit source** to edit the whole HTML file. Save to refresh the preview.
 
 Semantic IDs improve stability. Elements without IDs receive deterministic DOM-path anchors. Duplicate IDs receive distinct suffixes. Clicking inside an SVG initially selects the whole SVG when no deeper anchor exists.
+
+## Interactive HTML prototype
+
+Save this as `prototype.html` and open it with `revlet annotate prototype.html`. Click **Retry request** to increment the count. Select the retry section to anchor a note.
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<title>Retry prototype</title>
+<section data-review-id="retry-demo">
+  <h2>Retry prototype</h2>
+  <button type="button" onclick="document.getElementById('attempts').value++">
+    Retry request
+  </button>
+  <p>Attempts: <output id="attempts" aria-live="polite">0</output></p>
+</section>
+```
+
+Revlet runs trusted HTML in an opaque-origin sandbox. Inline scripts, event handlers, classic scripts and module scripts work in active reviews and inbox **Preview**. Use paths such as `./assets/app.js` and `./assets/theme.css` to load scripts and stylesheets from the document folder or a subfolder. The preview blocks form submission, embedded frames and navigation of the parent page.

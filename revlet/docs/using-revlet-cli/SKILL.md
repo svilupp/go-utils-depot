@@ -14,8 +14,8 @@ Revlet opens a private browser review where the user annotates documents, rates 
 | User reviews files via Tailscale | `revlet annotate plan.md prototype.html --tailscale --no-browser` | Share the HTTPS review link. Originals stay read-only. |
 | Annotate tasks or rate generated outputs without AI | `revlet annotate task-a.md task-b.md` | Originals stay read-only |
 | Edit drafts or ask for proposals in **File Edit** mode | `revlet design.md prototype.html` | **Finish & apply** writes the current drafts to the selected originals |
-| Review anonymous server HTML | `revlet website https://example.com` | Saved snapshot stays read-only; no website writes |
-| Review an existing authenticated or client-rendered page | `revlet live --session <browserpilot-session>` | Captures evidence from a borrowed tab; no site edits or automated site actions by the reviewer |
+| Review saved server HTML with scripts and linked assets | `revlet website https://example.com` | Saved snapshot stays read-only |
+| Review an existing tab with a signed-in session or unsaved state | `revlet live --session <browserpilot-session>` | Captures evidence from a borrowed tab; no site edits or automated site actions by the reviewer |
 
 File Edit shares one AI conversation across the selected files. Annotation batches scope optional AI conversations to each item. Use `revlet resume <id>` to continue a saved review. For snapshots and live Chromium attachment, read [website modes](references/websites.md).
 
@@ -24,10 +24,10 @@ File Edit shares one AI conversation across the selected files. Annotation batch
 Existing artifacts need no template or reformatting. If asked to create an artifact, write it into the user's working directory before launching Revlet; do not edit the skill's templates in place.
 
 - Use [authoring principles](references/authoring.md) for decision-first prose and useful visuals.
-- Use [format patterns](references/formats.md) for Markdown anchors, Mermaid and self-contained HTML constraints.
+- Use [format patterns](references/formats.md) for Markdown anchors, Mermaid and interactive HTML.
 - Start from the [proposal template](assets/proposal.md) or [HTML brief template](assets/brief.html) when useful.
 
-Keep the user's existing structure and voice unless the requested review calls for a change. Files must be UTF-8 regular files, at most 15 MiB each. HTML previews disable author scripts, event handlers and external stylesheets; use inline styles and native interactions, or use live mode for a running application.
+Keep the user's existing structure and voice unless the requested review calls for a change. Files must be UTF-8 regular files, at most 15 MiB each. Revlet treats HTML documents as trusted and runs their JavaScript in an isolated frame. Relative scripts, stylesheets and images can load from the document's directory and subdirectories.
 
 ## Preflight and parent conversation
 
@@ -61,7 +61,7 @@ The first review starts the inbox daemon on `127.0.0.1:38743`. Open the private 
 
 Use `revlet inbox list` to get waiting review IDs, passes, and any batch item IDs as JSON. Pass the selected ID and pass to `revlet inbox dismiss <id> --pass <number>`. To select a batch, preview it with `revlet inbox dismiss --all --dry-run` and pass the chosen pairs as `revlet inbox dismiss <id/pass>...`. On exit status 1, read any `failed` entries before retrying their passes.
 
-Use **Preview** to see the current file at its recorded path in a read-only view, including after dismissal. If the file moved or was deleted, the preview shows the recorded path and an error. If two requests have the same title, compare their review IDs and export names to identify the intended request.
+Use **Preview** to see the current file at its recorded path in a read-only view, including after dismissal. HTML remains interactive in Preview. Use **Open** for the active review, where File Edit shows its current draft. If the file moved or was deleted, the preview shows the recorded path and an error. If two requests have the same title, compare their review IDs and export names to identify the intended request.
 
 The user selects a subject, comments, and sends with Cmd/Ctrl+Enter. Annotation mode saves notes and item judgments; AI-assisted modes also show replies and any permitted proposals. Voice is optional. Leave Send and Finish to the user unless explicitly asked to operate them.
 
@@ -96,7 +96,7 @@ revlet show <id>                  # retrieve the latest completed handoff
 
 Resume starts the inbox daemon if needed and reuses the saved driver, model, and child conversation. Resuming a finished or dismissed review opens another pass. Live reviews resume detached by default. See [website modes](references/websites.md).
 
-Run `revlet daemon restart` on the host to start or restart the local daemon. For existing tailnet links, run `revlet daemon restart --tailscale` and reload the same URL.
+Run `revlet daemon restart` on the host to start or restart the local daemon. After `revlet self update` (needs `eget`; replaces only the binary), restart the daemon so it runs the new binary. For Live upgrades, extract the full archive to update `browser/` too. For existing tailnet links, run `revlet daemon restart --tailscale` and reload the same URL.
 
 If applying proposals reports a conflict, inspect the originals and saved review state rather than overwriting concurrent changes. Multi-file application is not a cross-file transaction: an I/O failure can leave some files applied. Durable `before/`, `after/`, `work/`, transcript and handoff data live under `$XDG_STATE_HOME/revlet/reviews` (default `~/.local/state/revlet/reviews`).
 

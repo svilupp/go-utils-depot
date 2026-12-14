@@ -17,7 +17,7 @@ def main():
         shutil.copyfile(public / name, destination / name)
     shutil.copyfile(depot / "LICENSE", destination / "LICENSE")
     shutil.copytree(public / "docs", destination / "docs")
-    for name in ("TAILWIND-LICENSE", "MERMAID-LICENSE"):
+    for name in ("TAILWIND-LICENSE", "MERMAID-LICENSE", "GO-INTERNAL-LICENSE", "JSDIFF-LICENSE"):
         shutil.copyfile(source / "internal/web/assets" / name, destination / name)
     for name in ("pi/revlet-session.ts", "scripts/browser-comment.mjs"):
         target = destination / name
