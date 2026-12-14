@@ -17,6 +17,8 @@ You have API keys, database passwords, tokens scattered across `.env` files, she
 eget svilupp/go-utils-depot --tag 'sotto/' --to ~/.local/bin
 ```
 
+`sotto self update` requires `eget` on `PATH`. Use `--format json` for JSON. Restart an active unlock session after updating with `sotto lock && sotto unlock`.
+
 ## Quick start
 
 ```bash

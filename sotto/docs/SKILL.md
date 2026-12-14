@@ -5,6 +5,8 @@ description: Local-first, node-aware secrets CLI with stable sotto:// references
 
 # Using Sotto
 
+`sotto self update` requires `eget` on `PATH`. Use `--format json` for JSON. Restart an active unlock session after updating with `sotto lock && sotto unlock`.
+
 Sotto stores secrets behind stable `sotto://` references in an encrypted local vault (age + scrypt). Local nodes also maintain a metadata-only index so `list` and `search` can work without a passphrase, and `unlock` can start a local session daemon for later reads without `SOTTO_PASSPHRASE`.
 
 ## First Move
