@@ -12,6 +12,8 @@ description: >-
 
 # Using the New Relic Explorer CLI (`nrx`)
 
+`nrx self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or API key.
+
 `newrelicexplorer` (alias `nrx`) finds logs and errors in New Relic via
 NerdGraph/NRQL from one Go binary. Built for agents: **valid JSON on stdout,
 human status on stderr**, full contract self-described by `--help` and

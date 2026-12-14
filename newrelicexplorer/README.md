@@ -20,6 +20,8 @@ eget svilupp/go-utils-depot --tag 'newrelicexplorer/' --to ~/.local/bin
 alias nrx='newrelicexplorer'
 ```
 
+`newrelicexplorer self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or API key.
+
 ## Quick start
 
 ```bash

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Keep it brief!
 
+## 0.2.1 - 2026-12-10
+
+### Added
+
+- `self update` installs the latest newrelicexplorer release from
+  `svilupp/go-utils-depot` over the running binary, using `eget`. The new
+  binary is checked with `--version` before and after the swap; on any
+  failure the current binary is kept or restored, and the error says whether
+  it changed. Prints a JSON result (`status`: `updated`, `up_to_date`, or
+  `newer_than_release`). Needs no config or API key.
+
 ## 0.2.0 - 2026-06-17
 
 ### Added
