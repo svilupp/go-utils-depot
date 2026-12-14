@@ -12,6 +12,8 @@ You interact with Notion workspaces — searching for pages, reading content, up
 eget svilupp/go-utils-depot --tag 'notion/' --to ~/.local/bin
 ```
 
+`notion self update` requires `eget` on `PATH`. It prints the result as JSON on stdout and a summary on stderr. The command runs without a profile or credentials.
+
 ## Quick start
 
 ```bash

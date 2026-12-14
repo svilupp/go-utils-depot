@@ -5,6 +5,8 @@ description: Interact with the Notion API — search, read, create, and update p
 
 # Notion CLI
 
+`notion self update` requires `eget` on `PATH`. It prints the result as JSON on stdout and a summary on stderr. The command runs without a profile or credentials.
+
 CLI for the Notion API with saved multi-workspace profiles, API keys, and OAuth.
 
 ## When to Use
