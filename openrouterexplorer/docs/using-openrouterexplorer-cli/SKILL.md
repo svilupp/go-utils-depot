@@ -16,6 +16,8 @@ description: >-
 
 # Using the OpenRouter Explorer CLI (`orx`)
 
+`orx self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or API key.
+
 `openrouterexplorer` (alias `orx`) is a thin, REST-direct wrapper around a subset
 of the OpenRouter API, built for agents. It browses the model catalog and
 compiles a saved YAML **policy** to OpenRouter's two layers: **Layer A — catalog

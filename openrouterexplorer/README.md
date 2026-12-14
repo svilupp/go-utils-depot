@@ -24,6 +24,8 @@ eget svilupp/go-utils-depot --tag 'openrouterexplorer/' --to ~/.local/bin
 alias orx='openrouterexplorer'
 ```
 
+`openrouterexplorer self update` requires `eget` on `PATH` and returns JSON. The command runs without a config file or API key.
+
 Verify with `orx --version`.
 
 ## Quick start
