@@ -3,6 +3,24 @@
 This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- Record verified changes, dismissals, and reopenings with `learnlog decisions record`. Each decision keeps its reason, and verified changes also keep their proof. Retry the same input with the same idempotency key to retrieve the original receipt.
+- Use `learnlog decisions list` to review the history by repository, proposal, issue, or action. Recording a change against a proposal completes it in the same transaction.
+- Review archived and compressed sessions, replay Claude evidence with Codex, and inspect large revisions in pages. Reflection results report evidence coverage and gaps in linked work.
+- Inspect `boundary.signal` in JSON previews to see why a session is still waiting for a confirmed completion.
+
+### Changed
+
+- Sweeps now consider all history by default and report eligible revisions deferred by the limit. Use `--since` or `--native-start-floor` to narrow discovery.
+- Ledger format 7 adds decision history. Preview an upgrade with `learnlog --db PATH init --dry-run`, then run `learnlog --db PATH init`. The upgrade preserves records, links, and reflection coverage. [Upgrade and transfer](docs/SKILL.md#queries-transfer-and-migration)
+
+### Fixed
+
+- Imports preserve a linked proposal's completion date and implementation note. Conflicting decision histories are reported before any changes are applied.
+
 ## [0.1.0] - 2026-12-10
 
 First release published to `svilupp/go-utils-depot`.
