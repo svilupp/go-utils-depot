@@ -1,11 +1,11 @@
 # Revlet
 
-Edit and review Markdown, HTML, website snapshots, or live Chromium tabs in a
+Review Markdown, HTML, TOML, YAML, website snapshots, or live Chromium tabs in a
 browser. Annotate and rate document batches without an AI provider, edit drafts
 directly, or discuss selected artifacts with an AI reviewer through Cloop. The shared inbox keeps pending
 reviews available after the calling command exits.
 
-Release `revlet/v0.6.4`.
+Release `revlet/v0.7.0`.
 
 ## Install
 
@@ -28,7 +28,7 @@ Archives include the pinned BrowserPilot helper, dependency hashes, licenses,
 configuration example, usage skill, and optional Pi session extension. Live review
 requires Node 22+; annotation and file review do not require Node.
 
-To get the Live click fix, update using the complete archive so `browser/` and the executable come from the same release. Binary-only users can run `revlet self update` with `eget` on `PATH`. After either upgrade, run `revlet daemon restart`, or `revlet daemon restart --tailscale` to restore tailnet access.
+For Live review, update using the complete archive so `browser/` and the executable come from the same release. Binary-only users can run `revlet self update` with `eget` on `PATH`. After either upgrade, run `revlet daemon restart`, or `revlet daemon restart --tailscale` to restore tailnet access.
 
 ## Quick start
 
@@ -45,6 +45,18 @@ Each file becomes one item; a manifest can group supporting documents. Inputs
 remain read-only. Ratings and notes persist before optional AI follow-ups.
 See [batch annotation](docs/using-revlet-cli/references/annotation.md).
 
+## Review TOML and YAML
+
+```sh
+revlet annotate review.toml deploy.yaml jobs.yml --export notes.json
+```
+
+Choose a file from the batch index. Sections stand out, simple inline lists show one item per line, and long values wrap. The reader preserves comments and authored line breaks. In a double-quoted value, `"build\nship"` appears on two lines. The literal `'build\nship'` stays on one.
+
+Select a row or list item to see the filename and original line in the comment box. Items from one inline list share a source line. **Finish review** exports the notes with source excerpts and hashes. Typed notes work without a model, and the originals stay unchanged.
+
+Files over 1 MiB or 16,384 lines and files that fail to parse use wrapped source text. Above 16,384 lines, the comment box shows the selected range. Revlet withholds files containing a known application credential. Use sanitized copies to keep other sensitive settings out of reviews and exports. [Configuration review details](docs/using-revlet-cli/references/annotation.md#review-toml-and-yaml-settings)
+
 ## Review inbox
 
 The first review starts the inbox daemon on `127.0.0.1:38743`. Use the
@@ -56,7 +68,9 @@ name or submission date. **Group by repo** keeps worktrees from the same
 repository together.
 
 Select **Open** to continue a review or **View handoff** to read a finished
-result. **Preview** opens the current Markdown or HTML file at its recorded
+result. For TOML and YAML, **Preview** shows the current file as plain text,
+while **Open** shows the retained copy in the configuration reader.
+**Preview** opens the current Markdown or HTML file at its recorded
 path in a read-only view. HTML previews run the document’s JavaScript in
 an isolated frame. For requests with the same title, compare their review
 IDs and any export names shown.
@@ -168,9 +182,8 @@ restores the controls and drafts. Finish returns the owner to the inbox and
 shows a completion dialog on shared review pages.
 
 Documents and replacement artifacts have a 15 MiB limit per file. Large documents
-load in pages. HTML previews disable author scripts, event handlers, and external
-stylesheets. Website snapshots do not reproduce authentication or JavaScript
-hydration; use live mode for an existing rendered page.
+load in pages. HTML previews run author scripts in an isolated frame. Only
+review trusted HTML. Use Live mode to inspect a signed-in or already rendered page.
 
 The inbox listens on loopback by default. `--tailscale` adds an HTTPS listener
 on the assigned tailnet IP. Review IDs, links, and progress go to stderr.

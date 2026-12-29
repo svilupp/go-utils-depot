@@ -1,6 +1,6 @@
 ---
 name: using-revlet-cli
-description: Use Revlet to edit and compare Markdown or HTML drafts, collect annotations and ratings, or review websites and live Chromium tabs. Covers File Edit, the inbox, Tailscale sharing, and saved handoffs.
+description: Use Revlet to edit and compare Markdown or HTML drafts, annotate TOML and YAML settings, collect annotations and ratings, or review websites and live Chromium tabs. Covers File Edit, the inbox, Tailscale sharing, and saved handoffs.
 ---
 
 # Using Revlet CLI
@@ -12,6 +12,7 @@ Revlet opens a private browser review where the user annotates documents, rates 
 | Need | Command | Write boundary |
 |---|---|---|
 | User reviews files via Tailscale | `revlet annotate plan.md prototype.html --tailscale --no-browser` | Share the HTTPS review link. Originals stay read-only. |
+| Review configuration settings | `revlet annotate review.toml deploy.yaml jobs.yml --export notes.json` | Select source rows or list items to annotate. Finish exports notes and preserves the originals. |
 | Annotate tasks or rate generated outputs without AI | `revlet annotate task-a.md task-b.md` | Originals stay read-only |
 | Edit drafts or ask for proposals in **File Edit** mode | `revlet design.md prototype.html` | **Finish & apply** writes the current drafts to the selected originals |
 | Review saved server HTML with scripts and linked assets | `revlet website https://example.com` | Saved snapshot stays read-only |
@@ -25,6 +26,7 @@ Existing artifacts need no template or reformatting. If asked to create an artif
 
 - Use [authoring principles](references/authoring.md) for decision-first prose and useful visuals.
 - Use [format patterns](references/formats.md) for Markdown anchors, Mermaid and interactive HTML.
+- For [TOML and YAML](references/annotation.md#review-toml-and-yaml-settings), pass the original file directly to `revlet annotate`. Use a sanitized copy if it contains sensitive settings. Keep the filename extension so Revlet can select the reader.
 - Start from the [proposal template](assets/proposal.md) or [HTML brief template](assets/brief.html) when useful.
 
 Keep the user's existing structure and voice unless the requested review calls for a change. Files must be UTF-8 regular files, at most 15 MiB each. Revlet treats HTML documents as trusted and runs their JavaScript in an isolated frame. Relative scripts, stylesheets and images can load from the document's directory and subdirectories.
@@ -61,7 +63,7 @@ The first review starts the inbox daemon on `127.0.0.1:38743`. Open the private 
 
 Use `revlet inbox list` to get waiting review IDs, passes, and any batch item IDs as JSON. Pass the selected ID and pass to `revlet inbox dismiss <id> --pass <number>`. To select a batch, preview it with `revlet inbox dismiss --all --dry-run` and pass the chosen pairs as `revlet inbox dismiss <id/pass>...`. On exit status 1, read any `failed` entries before retrying their passes.
 
-Use **Preview** to see the current file at its recorded path in a read-only view, including after dismissal. HTML remains interactive in Preview. Use **Open** for the active review, where File Edit shows its current draft. If the file moved or was deleted, the preview shows the recorded path and an error. If two requests have the same title, compare their review IDs and export names to identify the intended request.
+Use **Preview** to see the current file at its recorded path, including after dismissal. HTML remains interactive. TOML and YAML appear as plain text. Use **Open** for the saved review and its formatted configuration reader. File Edit shows its current draft. If the file moved or was deleted, Preview shows the recorded path and an error. If two requests have the same title, compare their review IDs and export names.
 
 The user selects a subject, comments, and sends with Cmd/Ctrl+Enter. Annotation mode saves notes and item judgments; AI-assisted modes also show replies and any permitted proposals. Voice is optional. Leave Send and Finish to the user unless explicitly asked to operate them.
 

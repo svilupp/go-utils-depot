@@ -1,4 +1,8 @@
-# Markdown and HTML patterns
+# Review formats
+
+## TOML and YAML
+
+Use `revlet annotate review.toml deploy.yaml jobs.yml --export notes.json` to review settings without editing the files. Keep the original syntax and extension so sections, lists and multiline text stay linked to the correct lines. See [configuration annotations](annotation.md#review-toml-and-yaml-settings) for examples, fallback behavior and limits.
 
 ## Markdown proposal
 

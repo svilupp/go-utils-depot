@@ -41,7 +41,7 @@ export PATH="$HOME/.local/bin:$PATH"
 | [dbexplorer](dbexplorer/) | Read-only PostgreSQL and BigQuery CLI with named auth profiles (`dbx`) | `eget svilupp/go-utils-depot --tag 'dbexplorer/' --to ~/.local/bin` |
 | [firestoreexplorer](firestoreexplorer/) | Read-only, policy-filtered Firestore explorer with named auth profiles (`fsx`) | `eget svilupp/go-utils-depot --tag 'firestoreexplorer/' --to ~/.local/bin` |
 | [agenticforge](agenticforge/) | Plan-first installer for CLIs, configs, and agent skills (`agf`) | `eget svilupp/go-utils-depot --tag 'agenticforge/' --to ~/.local/bin` |
-| [revlet](revlet/) | Browser document review, batch annotation, and optional AI assistance | `eget svilupp/go-utils-depot --tag 'revlet/' --file 'revlet' --to ~/.local/bin` |
+| [revlet](revlet/) | Review Markdown, HTML, TOML, YAML, and websites with batch annotation and optional AI assistance | `eget svilupp/go-utils-depot --tag 'revlet/' --file 'revlet' --to ~/.local/bin` |
 | [ghwt](ghwt/) | Create, inspect, and clean up Git worktrees for branches and pull requests | `eget svilupp/go-utils-depot --tag 'ghwt/' --to ~/.local/bin` |
 | [learnlog](learnlog/) | Track issues and proposals from completed Codex and Claude sessions in a local ledger | `eget svilupp/go-utils-depot --tag 'learnlog/' --to ~/.local/bin` |
 | [agentio](agentio/) | Run long local jobs and read large logs through small, bounded JSON replies | `eget svilupp/go-utils-depot --tag 'agentio/' --to ~/.local/bin` |

@@ -26,6 +26,22 @@ Each file becomes one item. Repeat `--enum` or `--ordered-enum` for more fields.
 
 Wait for save confirmation before closing the tab. If saving fails, keep the draft and retry with the same request identity. Acknowledged notes persist even if an AI reply fails.
 
+## Review TOML and YAML settings
+
+```sh
+revlet annotate review.toml deploy.yaml jobs.yml --export notes.json
+```
+
+Choose a `.toml`, `.yaml` or `.yml` file from the batch index. The reader keeps sections, comments, list items and multiline values in source order. Simple inline arrays show one item per visual line. Double-quoted newline escapes can appear as line breaks. Quoted types, literal backslashes and authored block indentation remain visible.
+
+Click a row or an inline list item. The composer shows the original filename and line. Items from one inline array share that source line. One source line can wrap across several visual lines. A saved target includes the original excerpt and a hash of the complete range, including its line endings. Earlier threads keep their saved context after resume.
+
+Formatting runs on files up to 1 MiB and 16,384 lines. Ambiguous values, larger files, and syntax errors display wrapped source text. Above 16,384 lines, consecutive lines share a target and the composer shows the range. Use **Load more blocks** to continue reading.
+
+**Preview** in the inbox shows the current file as plain text. **Open** restores the retained review copy. **Finish review** writes the requested export and keeps the originals read-only. Manual **Edit source** is unavailable for configurations. Starting File Edit with `revlet <files>` can send files to a model immediately.
+
+Use sanitized copies if a review or export should omit sensitive settings. Revlet withholds configurations containing a known application credential. You can still save an overall item note. If Revlet cannot check a configuration or the prompt exceeds 2 MiB, the AI follow-up fails and the saved note stays available.
+
 ## Save an overall comment from the terminal
 
 ```sh

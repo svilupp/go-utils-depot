@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - 2026-12-14
+
+- Read TOML and YAML in a single scrolling view. Section headings stand out, simple inline lists show one item per line, and multiline text keeps its line breaks. Long values wrap on narrow screens.
+- Select a row or list item to annotate its original source line. The composer shows the filename and line range. Notes keep the source excerpt and hash through resume and export. Replies to older threads keep their original context.
+- Keep large or unparseable configurations reviewable as wrapped source text. Above 16,384 lines, each annotation covers a group of consecutive lines. Revlet withholds configurations containing a known application credential and skips AI review when it cannot complete the check.
+
 ## 0.6.4 - 2026-12-13
 
 To get the Live click fix, update using the complete archive so `browser/` and the executable come from the same release. Binary-only users can run `revlet self update` with `eget` on `PATH`. After either upgrade, run `revlet daemon restart`, or `revlet daemon restart --tailscale` to restore tailnet access.
