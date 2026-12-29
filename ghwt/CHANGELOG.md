@@ -5,6 +5,12 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
+### Added
+
+- `ghwt clean --inactive-for <duration>` selects managed worktrees with no recent filesystem or Git HEAD activity, including branches without a PR. Use `6h` or `1d` to preview candidates and add `--yes` to remove eligible worktrees.
+
 ## [0.4.2] - 2026-12-10
 
 ### Added

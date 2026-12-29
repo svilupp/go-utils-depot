@@ -41,6 +41,9 @@ a different base or remote.
   `--no-cow` for a regular Git checkout.
 - `ghwt ls` and `ghwt clean` report UNIQUE (space that removal frees) and
   FULL (space with shared blocks counted) sizes.
+- Preview worktrees with no recent file or Git HEAD changes using
+  `ghwt clean --inactive-for 6h`. This includes branches without a pull request.
+  Review the candidates before adding `--yes` to remove them.
 - Use `ghwt rm --dry-run "$WORKTREE"` with a path from `ghwt ls` before
   removing it. `ghwt clean --merged` previews bulk cleanup, including branch
   worktrees whose GitHub PR merged. Add `--yes` to remove the selected

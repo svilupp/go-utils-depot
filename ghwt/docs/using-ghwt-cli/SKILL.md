@@ -43,6 +43,9 @@ Copy discovery skips nested clones, worktrees, and submodules inside the source.
 
 Preview with `ghwt rm --dry-run "$WORKTREE"` or `ghwt clean --merged --json`.
 `clean --merged` also matches branch worktrees against merged GitHub PRs.
+Use `ghwt clean --inactive-for 1d --json` to preview managed worktrees with
+no file or Git HEAD changes for a day, including branches without a PR.
+An unreadable worktree does not qualify as inactive.
 Bulk cleanup requires `--yes`. JSON reports `unique_bytes` (what removal
 frees), `full_bytes`, `freed_bytes` for `clean`, and each deleted or kept
 branch with a reason. Removal deletes ghwt-created branches only when they
